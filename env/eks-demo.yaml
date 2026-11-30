@@ -1,4 +1,6 @@
 cluster: eks-demo
+# Authorize the deployed Agent Documents namespace in the platform SecretStore.
+agent_documents_enabled: true
 
 active: "true"
 env: eks

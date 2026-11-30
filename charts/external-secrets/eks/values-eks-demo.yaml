@@ -18,6 +18,7 @@ raw:
               - "^(argocd|sample|sample-node)$"
               - "^addon-[a-z0-9-]+$"
               - "^agent-(studio|models|memory|knowledge|forge|mcps|runway)$"
+              - "^agent-documents$"
               - "^delivery-pool$"
               # The AgentOps console reads its session, sign-in client and database credentials (argocd-env-apps charts/agentops).
               - "^agentops$"
