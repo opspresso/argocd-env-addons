@@ -32,6 +32,8 @@ class ExternalSecretsAWSTests(unittest.TestCase):
                     patterns = [re.compile(pattern) for condition in store["spec"]["conditions"]
                                 for pattern in condition["namespaceRegexes"]]
                     allowed = lambda namespace: any(pattern.search(namespace) for pattern in patterns)
+                    self.assertEqual(allowed("agent-documents"), context.get("agent_documents_enabled", False))
+                    self.assertFalse(allowed("agent-documents-tenant"))
                     for namespace in ("argocd", "addon-grafana", "agent-studio", "agent-mcps", "agent-runway", "delivery-pool", "app-delivery", "rovr", "sample"):
                         self.assertTrue(allowed(namespace), namespace)
                     # Tenant apps and Forge Sandboxes must never read platform credentials.

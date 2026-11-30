@@ -11,6 +11,8 @@ ROOT = Path(__file__).resolve().parents[1]
 
 sys.path.insert(0, str(ROOT / "scripts"))
 
+from validate import update_dependencies
+
 
 @pytest.fixture(scope="session", autouse=True)
 def chart_dependencies():
@@ -34,7 +36,6 @@ def chart_dependencies():
         if all(row.split()[-1] == "ok" for row in rows if row.strip()):
             continue
 
-        subprocess.run(
-            ["helm", "dependency", "update", str(chart)],
-            capture_output=True, text=True, check=True,
-        )
+        error = update_dependencies(str(chart))
+        if error:
+            pytest.fail(error)

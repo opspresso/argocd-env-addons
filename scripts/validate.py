@@ -24,9 +24,11 @@ import os
 import re
 import subprocess
 import sys
+from pathlib import Path
 
 import yaml
 
+from ack_chart_packages import recover_packages
 from workload_policy import policy_errors, target_platform
 
 
@@ -170,6 +172,14 @@ def update_dependencies(chart):
         ["helm", "dependency", "update", chart], capture_output=True, text=True
     )
 
+    if (result.returncode and Path(chart).name == "aws-controllers"
+            and "public.ecr.aws" in result.stderr and "429" in result.stderr):
+        print("# public ECR rate limit; verifying ACK packages from upstream release commits", flush=True)
+        try:
+            recover_packages(chart)
+        except (OSError, ValueError, subprocess.SubprocessError) as error:
+            return f"ACK chart recovery failed: {error}"
+        return None
     if result.returncode != 0:
         return result.stderr.strip() or result.stdout.strip() or (
             "helm dependency update failed with exit code {}".format(result.returncode)

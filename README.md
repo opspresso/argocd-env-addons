@@ -481,3 +481,10 @@ OCI 항목의 최신 버전은 chart 메타데이터의 `version`이 아니라 H
 | aws-controllers (s3-chart) | ✅ | 1.16.0 | 1.16.0 (1.16.0) |
 | vllm-stack |  |  | 0.1.14 |
 <!--- END_VERSION --->
+
+
+### ACK 차트의 레지스트리 요청 제한
+
+Helm 검증은 배포 설정에 고정한 OCI 차트를 받습니다. public ECR가 ACK 의존성 요청을 HTTP 429로 거부하면 검증기는 해당 컨트롤러의 공식 GitHub 릴리즈에서 같은 버전을 받아 패키징합니다. `scripts/ack_chart_packages.py`는 릴리즈 커밋과 OCI 패키지의 **모든 파일 경로와 파일별 SHA-256**을 대조합니다. 일치해야 전체 Helm 렌더와 정책 검사를 계속합니다. Argo CD의 배포 원본은 Chart.yaml의 OCI 주소입니다.
+
+ACK 버전을 올릴 때는 새 OCI 패키지에 `payload_digest`를 적용하고 GitHub 릴리즈 커밋에서 만든 패키지와 같은지 확인해 `RELEASES`를 갱신합니다. 등록하지 않은 버전이나 바이트 차이는 복구 실패로 보고합니다.
