@@ -102,7 +102,7 @@
       "app_version": "2.580.3",
       "chart": "jenkinsci/jenkins",
       "current": "5.13.3",
-      "version": "5.14.2"
+      "version": "5.14.3"
     },
     "keep": {
       "app_version": "0.54.3",
@@ -111,10 +111,10 @@
       "version": "0.1.97"
     },
     "kite": {
-      "app_version": "v0.18.0",
+      "app_version": "v0.19.0",
       "chart": "kite/kite",
       "current": "0.18.0",
-      "version": "0.18.0"
+      "version": "0.19.0"
     },
     "kro": {
       "app_version": "v0.10.0",
@@ -151,7 +151,7 @@
       "app_version": "v0.95.2",
       "chart": "prometheus/kube-prometheus-stack",
       "current": "93.3.1",
-      "version": "94.2.1"
+      "version": "94.2.2"
     },
     "rds-chart": {
       "app_version": "1.15.1",
