@@ -7,10 +7,10 @@
       "version": "1.16.0"
     },
     "argo-cd": {
-      "app_version": "v3.6.3",
+      "app_version": "v3.6.4",
       "chart": "argo/argo-cd",
       "current": "10.18.0",
-      "version": "10.20.2"
+      "version": "10.20.4"
     },
     "argo-rollouts": {
       "app_version": "v1.10.2",
@@ -22,7 +22,7 @@
       "app_version": "v4.1.7",
       "chart": "argo/argo-workflows",
       "current": "2.0.18",
-      "version": "2.0.19"
+      "version": "2.0.20"
     },
     "atlantis": {
       "app_version": "v0.50.0",
@@ -92,17 +92,17 @@
       "version": "10.5.15"
     },
     "istiod": {
-      "app_version": "1.32.0",
+      "app_version": "1.32.1",
       "chart": "istio/istiod",
       "current": "1.32.0",
       "path": "istio",
-      "version": "1.32.0"
+      "version": "1.32.1"
     },
     "jenkins": {
       "app_version": "2.580.3",
       "chart": "jenkinsci/jenkins",
       "current": "5.13.3",
-      "version": "5.14.7"
+      "version": "5.14.8"
     },
     "keep": {
       "app_version": "0.54.3",
@@ -151,7 +151,7 @@
       "app_version": "v0.95.2",
       "chart": "prometheus/kube-prometheus-stack",
       "current": "93.3.1",
-      "version": "94.3.0"
+      "version": "94.4.0"
     },
     "rds-chart": {
       "app_version": "1.15.1",
