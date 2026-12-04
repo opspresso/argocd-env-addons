@@ -28,8 +28,9 @@ GitLab 19(chart 10.x)는 PostgreSQL·Redis·MinIO를 더 이상 포함하지 않
 
 - `gitlab-rails-secret` 등 chart의 `shared-secrets` Job이 처음 설치할 때 만든 Secret. DB에 암호화해 둔 값(CI 변수, 토큰, 2FA)의 키다.
   잃으면 그 값을 읽을 수 없다. namespace를 지우기 전에 백업한다.
-- PostgreSQL·Gitaly·Valkey PVC. `postgres`·`valkey` StatefulSet은 Application을 지우면 PVC도 지운다.
-  gp3는 `Retain`이므로 EBS 볼륨은 남는다.
+- PostgreSQL·Gitaly·Valkey PVC. `postgres`·`valkey` StatefulSet은 `persistentVolumeClaimRetentionPolicy.whenDeleted: Retain`
+  (postgres·valkey chart 2.x 기본값)이라 StatefulSet이나 Application을 지워도 PVC가 남고, 같은 이름의 StatefulSet이 그 PVC를
+  다시 쓴다. gp3는 `Retain`이므로 PVC를 지워도 EBS 볼륨은 남는다.
 
 ## Secrets Manager 시크릿
 
