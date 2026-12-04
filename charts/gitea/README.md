@@ -25,8 +25,9 @@
   `SECRET_KEY`·`INTERNAL_TOKEN`·JWT secret은 DB에 암호화해 둔 값(2FA, 토큰, 연결 계정)의 키다. 잃으면 그 값을 읽을 수 없다.
 - PVC `data-gitea-postgres-0`: 사용자, 이슈, PR, 설정.
 - `gitea-shared-storage`는 annotation `argocd.argoproj.io/sync-options: Delete=false`와 `helm.sh/resource-policy: keep`이 있어
-  Application을 지워도 남는다. `postgres` StatefulSet의 PVC는 Application을 지우면 함께 지워진다. gp3는 `Retain`이므로
-  두 경우 모두 EBS 볼륨은 남는다.
+  Application을 지워도 남는다. `postgres` StatefulSet은 `persistentVolumeClaimRetentionPolicy.whenDeleted: Retain`(postgres
+  chart 2.x 기본값)이라 StatefulSet이나 Application을 지워도 PVC가 남고, 같은 이름의 StatefulSet이 그 PVC를 다시 쓴다.
+  gp3는 `Retain`이므로 PVC를 지워도 EBS 볼륨은 남는다.
 
 ## Secrets Manager 시크릿
 
