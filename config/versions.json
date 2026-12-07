@@ -102,7 +102,7 @@
       "app_version": "2.580.3",
       "chart": "jenkinsci/jenkins",
       "current": "5.13.3",
-      "version": "5.14.9"
+      "version": "5.14.11"
     },
     "keep": {
       "app_version": "0.54.3",
