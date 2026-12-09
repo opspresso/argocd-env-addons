@@ -70,4 +70,7 @@ raw:
             ports:
               - protocol: TCP
                 port: 80
+{% if eks_authenticator_logs is defined %}
+{% include 'eks-authenticator-logs.yaml.j2' %}
+{%- endif %}
 {%- endif %}
