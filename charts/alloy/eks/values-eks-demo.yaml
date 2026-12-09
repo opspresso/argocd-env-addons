@@ -179,3 +179,147 @@ raw:
             ports:
               - protocol: TCP
                 port: 80
+
+    - apiVersion: v1
+      kind: ServiceAccount
+      metadata:
+        name: eks-authenticator-logs
+      automountServiceAccountToken: false
+    - apiVersion: v1
+      kind: PersistentVolumeClaim
+      metadata:
+        name: eks-authenticator-logs
+      spec:
+        accessModes: [ReadWriteOnce]
+        storageClassName: gp3
+        resources:
+          requests:
+            storage: 1Gi
+    - apiVersion: apps/v1
+      kind: Deployment
+      metadata:
+        name: eks-authenticator-logs
+      spec:
+        replicas: 1
+        # One reader owns the poll position and the persistent export queue.
+        strategy:
+          type: Recreate
+        selector:
+          matchLabels:
+            app.kubernetes.io/name: eks-authenticator-logs
+        template:
+          metadata:
+            labels:
+              app.kubernetes.io/name: eks-authenticator-logs
+            annotations:
+              sidecar.istio.io/inject: "false"
+          spec:
+            serviceAccountName: eks-authenticator-logs
+            securityContext:
+              runAsNonRoot: true
+              runAsUser: 10001
+              runAsGroup: 10001
+              fsGroup: 10001
+              seccompProfile:
+                type: RuntimeDefault
+            containers:
+              - name: reader
+                image: ghcr.io/open-telemetry/opentelemetry-collector-releases/opentelemetry-collector-contrib:0.166.0@sha256:3e18fe04181de50bdd72e23ad4a4d6214b54351e63d496f1c58127cc4541ad7f
+                args: ["--config=env:COLLECTOR_CONFIG"]
+                securityContext:
+                  readOnlyRootFilesystem: true
+                  allowPrivilegeEscalation: false
+                  capabilities:
+                    drop: [ALL]
+                env:
+                  - name: COLLECTOR_CONFIG
+                    value: |
+                      extensions:
+                        file_storage:
+                          directory: /data
+                        health_check:
+                          endpoint: 0.0.0.0:13133
+                      receivers:
+                        awscloudwatch:
+                          region: ap-northeast-2
+                          storage: file_storage
+                          logs:
+                            initial_lookback: 24h
+                            poll_interval: 1m
+                            delay: 5m
+                            groups:
+                              named:
+                                /aws/eks/eks-demo/cluster:
+                                  prefixes: [authenticator-]
+                      processors:
+                        resource:
+                          attributes:
+                            - {key: service.name, value: eks-authenticator, action: upsert}
+                            - {key: k8s.cluster.name, value: eks-demo, action: upsert}
+                      exporters:
+                        otlp_http/loki:
+                          endpoint: http://loki.addon-loki.svc.cluster.local:3100/otlp
+                          retry_on_failure:
+                            max_elapsed_time: 0s
+                          sending_queue:
+                            storage: file_storage
+                            num_consumers: 1
+                            queue_size: 256
+                      service:
+                        extensions: [file_storage, health_check]
+                        pipelines:
+                          logs:
+                            receivers: [awscloudwatch]
+                            processors: [resource]
+                            exporters: [otlp_http/loki]
+                  - name: AWS_EC2_METADATA_DISABLED
+                    value: "true"
+                  - name: GOMEMLIMIT
+                    value: 100MiB
+                resources:
+                  requests: {cpu: 10m, memory: 64Mi}
+                  limits: {memory: 160Mi}
+                ports:
+                  - {name: health, containerPort: 13133}
+                readinessProbe:
+                  httpGet: {path: /, port: health}
+                volumeMounts:
+                  - {name: data, mountPath: /data}
+            volumes:
+              - name: data
+                persistentVolumeClaim: {claimName: eks-authenticator-logs}
+    - apiVersion: networking.k8s.aws/v1alpha1
+      kind: ApplicationNetworkPolicy
+      metadata:
+        name: eks-authenticator-logs
+      spec:
+        podSelector:
+          matchLabels:
+            app.kubernetes.io/name: eks-authenticator-logs
+        policyTypes: [Ingress, Egress]
+        ingress:
+          - from:
+
+              - ipBlock: {cidr: 10.10.112.0/20}
+
+              - ipBlock: {cidr: 10.10.144.0/20}
+
+            ports: [{protocol: TCP, port: 13133}]
+        egress:
+          - to:
+
+              - ipBlock: {cidr: 172.20.0.10/32}
+
+            ports: [{protocol: UDP, port: 53}, {protocol: TCP, port: 53}]
+          - to:
+              - ipBlock: {cidr: 169.254.170.23/32}
+            ports: [{protocol: TCP, port: 80}]
+          - to:
+              - domainNames: [logs.ap-northeast-2.amazonaws.com, sts.ap-northeast-2.amazonaws.com]
+            ports: [{protocol: TCP, port: 443}]
+          - to:
+              - namespaceSelector:
+                  matchLabels: {kubernetes.io/metadata.name: addon-loki}
+                podSelector:
+                  matchLabels: {app.kubernetes.io/name: loki}
+            ports: [{protocol: TCP, port: 3100}]

@@ -62,3 +62,18 @@ EKS Auto Mode의 network-policy-agent와 eBPF SDK는 호스트 프로세스다. 
 5분 창으로 평가해 Keep으로 보낸다. Slack 메시지는 Keep이 보낸다(`charts/keep/README.md`).
 
 `--disable-reporting`으로 외부 usage report를 중지한다. Loki 전송과 수집 상태 검사는 계속 동작한다.
+
+## EKS 제어면 인증 로그
+
+`eks-demo`의 관리형 제어면은 인증 로그를 CloudWatch Logs 그룹 `/aws/eks/eks-demo/cluster`에 씁니다.
+`addon-alloy/eks-authenticator-logs` 수집기 한 개가 `authenticator-` 스트림만 읽어 Loki에 전송합니다.
+CloudWatch 원본 보존 기간은 30일입니다. 최초 시작 시 직전 24시간을 가져오고 이후 1분마다 읽습니다.
+수집 시점은 CloudWatch 기록 지연을 고려해 5분 늦춥니다. 재시작하면 같은 볼륨의 체크포인트와 전송 대기열에서 이어갑니다.
+
+`terraform-env-demo`의 `demo/4-role`, `demo/5-eks` 순서로 전용 Pod Identity를 먼저 적용합니다.
+수집기에는 이 로그 그룹의 `logs:FilterLogEvents` 권한이 필요합니다.
+Grafana의 Loki 데이터 소스에서 다음 쿼리로 인증 로그를 찾습니다.
+
+```logql
+{k8s_cluster_name="eks-demo", service_name="eks-authenticator"}
+```

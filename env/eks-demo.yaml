@@ -196,6 +196,10 @@ prometheus:
 loki:
   hostname: loki.demo-in.opsp.dev
 
+eks_authenticator_logs:
+  log_group: /aws/eks/eks-demo/cluster
+  region: ap-northeast-2
+
 # Auto Mode node subnets and stable Service IPs used by the Alloy policy.
 alloy_network_policy:
   node_cidrs:
