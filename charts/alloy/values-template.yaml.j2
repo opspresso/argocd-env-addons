@@ -74,3 +74,8 @@ raw:
 {% include 'eks-authenticator-logs.yaml.j2' %}
 {%- endif %}
 {%- endif %}
+
+{%- if env == 'eks' and azure_compute is defined and azure_compute %}
+azureCompute: {{ azure_compute | tojson }}
+azureComputeDnsCidrs: {{ alloy_network_policy.dns_cidrs | tojson }}
+{%- endif %}
