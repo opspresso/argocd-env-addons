@@ -54,7 +54,7 @@ alloy:
 
           rule {
             source_labels = ["runway_workflow", "__meta_kubernetes_pod_annotation_workflows_argoproj_io_node_name"]
-            regex         = `[^;]+;.*[.]([a-z0-9-]+)([(][^()]*[)])*`
+            regex         = `[^;]+;.*[.]([A-Za-z0-9-]+)([(][^()]*[)])*`
             target_label  = "runway_step_task"
           }
 
