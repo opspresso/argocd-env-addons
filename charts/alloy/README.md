@@ -80,11 +80,13 @@ CloudWatch 원본 보존 기간은 30일입니다. 최초 시작 시 직전 24�
 
 `terraform-env-demo`의 `demo/4-role`, `demo/5-eks` 순서로 전용 Pod Identity를 먼저 적용합니다.
 수집기에는 이 로그 그룹의 `logs:FilterLogEvents` 권한이 필요합니다.
-Grafana의 Loki 데이터 소스에서 다음 쿼리로 인증 로그를 찾습니다.
+Grafana의 Loki 데이터 소스에서 다음 쿼리로 인증 로그를 찾습니다. `cluster`는 같은 EKS 클러스터의 Pod 로그에도 붙는 공통 레이블입니다.
 
 ```logql
-{k8s_cluster_name="eks-demo", service_name="eks-authenticator"}
+{cluster="eks-demo", service_name="eks-authenticator"}
 ```
+
+공통 레이블을 추가하기 전에 수집한 인증 로그까지 조회하려면 `{k8s_cluster_name="eks-demo", service_name="eks-authenticator"}`를 사용합니다. 기존 로그의 인덱스는 수집 당시의 레이블을 유지합니다.
 
 ## Azure Compute
 
