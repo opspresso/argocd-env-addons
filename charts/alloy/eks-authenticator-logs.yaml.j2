@@ -74,6 +74,7 @@
                           attributes:
                             - {key: service.name, value: eks-authenticator, action: upsert}
                             - {key: k8s.cluster.name, value: {{cluster}}, action: upsert}
+                            - {key: cluster, value: {{cluster}}, action: upsert}
                       exporters:
                         otlp_http/loki:
                           endpoint: http://loki.addon-loki.svc.cluster.local:3100/otlp
