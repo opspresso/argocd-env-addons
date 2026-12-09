@@ -34,6 +34,14 @@ Grafana의 Loki 데이터소스에서 다음 쿼리로 확인합니다.
 {cluster="eks-demo", namespace="agent-studio"}
 ```
 
+Argo Workflow Pod의 로그에는 `runway_workflow`와 `runway_step_task`를 붙입니다.
+`runway_step_task`는 노드 이름의 마지막 작업 이름이며 재시도 번호와 행렬 인자는 제외합니다.
+Pod가 삭제된 뒤에도 다음 쿼리에서 워크플로 이름을 지정해 해당 작업의 로그를 조회할 수 있습니다.
+
+```logql
+{namespace="app-delivery", runway_workflow="<workflow>", runway_step_task="build", container="main"}
+```
+
 ## 적용과 확인
 
 저장소 루트에서 실행합니다. 생성된 values는 직접 수정하지 않습니다.

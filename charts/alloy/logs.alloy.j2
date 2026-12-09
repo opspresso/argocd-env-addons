@@ -38,6 +38,19 @@
             target_label  = "app"
           }
 
+          // Argo removes completed pods. Keep the workflow and task so Runway can still select their logs.
+          rule {
+            source_labels = ["__meta_kubernetes_pod_label_workflows_argoproj_io_workflow"]
+            regex         = "(.+)"
+            target_label  = "runway_workflow"
+          }
+
+          rule {
+            source_labels = ["runway_workflow", "__meta_kubernetes_pod_annotation_workflows_argoproj_io_node_name"]
+            regex         = `[^;]+;.*[.]([A-Za-z0-9-]+)([(][^()]*[)])*`
+            target_label  = "runway_step_task"
+          }
+
           rule {
             source_labels = ["namespace", "app"]
             separator     = "/"
