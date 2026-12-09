@@ -7,6 +7,19 @@ loki:
   # cluster="loki" and puts this one job outside every cluster filter.
   clusterLabelOverride: eks-demo
 
+
+  loki:
+    # Loki's single tenant is "fake" when authentication is disabled. Runtime overrides reload without restarting Loki.
+    runtimeConfig:
+      overrides:
+        fake:
+          otlp_config:
+            resource_attributes:
+              attributes_config:
+                - action: index_label
+                  attributes: [cluster]
+
+
   monitoring:
     serviceMonitor:
       enabled: True

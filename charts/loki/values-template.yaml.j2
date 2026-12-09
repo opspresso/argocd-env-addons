@@ -13,6 +13,19 @@ loki:
   # cluster="loki" and puts this one job outside every cluster filter.
   clusterLabelOverride: {{cluster}}
 
+{% if eks_authenticator_logs is defined %}
+  loki:
+    # Loki's single tenant is "fake" when authentication is disabled. Runtime overrides reload without restarting Loki.
+    runtimeConfig:
+      overrides:
+        fake:
+          otlp_config:
+            resource_attributes:
+              attributes_config:
+                - action: index_label
+                  attributes: [cluster]
+
+{% endif %}
   monitoring:
     serviceMonitor:
       enabled: {{prometheus.serviceMonitor.enabled}}

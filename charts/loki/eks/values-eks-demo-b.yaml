@@ -7,6 +7,7 @@ loki:
   # cluster="loki" and puts this one job outside every cluster filter.
   clusterLabelOverride: eks-demo-b
 
+
   monitoring:
     serviceMonitor:
       enabled: True
