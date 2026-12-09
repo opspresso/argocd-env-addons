@@ -77,3 +77,19 @@ Grafana의 Loki 데이터 소스에서 다음 쿼리로 인증 로그를 찾습�
 ```logql
 {k8s_cluster_name="eks-demo", service_name="eks-authenticator"}
 ```
+
+## Azure Compute
+
+`azure-compute`는 Azure의 Forge 데스크톱 VM과 Runway VMSS를 1분 간격으로 확인합니다. Forge 전용 리소스 그룹에서 `forge-desktop`·`forge-pool` 태그가 있는 VM과 Runway 전용 그룹에서 `opspresso-delivery-project`·`opspresso-delivery-env` 태그가 있는 VMSS만 읽습니다.
+
+| 자료 | 수집과 조회 |
+| --- | --- |
+| 직렬 부팅 로그 | VM·VMSS 인스턴스의 managed boot diagnostics가 제공하는 직렬 콘솔 출력을 Loki의 `{job="azure-compute",source="boot-serial"}`에 전송합니다. 시각은 수집 시각입니다. 스크린샷은 열지 않습니다. |
+| 플랫폼 지표 | Azure Monitor의 지표 정의를 조회하고 각 지표의 기본 집계로 리소스 전체 값을 요청합니다. 최근 15분에 관측값이 있는 지표의 최신 값과 Azure 시각을 Prometheus `azure_compute_platform_metric`으로 제공합니다. VMSS 지표는 세트 단위입니다. |
+| 수집 상태 | `azure_compute_collection_success`, `azure_compute_collection_timestamp_seconds`, `azure_compute_owned_resources`로 실패·지연·대상 수를 확인합니다. 실패 로그에는 HTTP 상태 또는 오류 종류가 남습니다. |
+
+`terraform-env-azure/dmz/8-compute-observability`에서 수집 권한을 적용한 후 `terraform output -json azure_compute` 결과를 `env/eks-demo.yaml`의 `azure_compute`에 넣으세요. `tenant_id`, `client_id`, `subscription_id`, `forge_group`, `runway_group`은 필수입니다. 기존 `alloy_network_policy.dns_cidrs`가 수집기의 DNS 통신에도 쓰입니다. 환경 설정이 없으면 수집기는 배포되지 않습니다.
+
+`./scripts/gen_values.py -p eks -r alloy`로 values를 생성하고 Helm 검증 후 배포합니다. `addon-alloy/azure-compute`가 준비된 뒤 Prometheus에서 `azure_compute_collection_success == 1`을 확인하세요. 대상이 없으면 `azure_compute_owned_resources`가 0입니다. 값이 있으면 `owner`·`resource_group`·`resource`로 지표와 Loki 로그를 조회하세요. 403이면 두 Azure 역할 할당과 EKS issuer·ServiceAccount subject를 확인하세요.
+
+수집기는 Loki가 수락한 뒤 해당 직렬 로그의 바이트 위치를 PVC에 기록합니다. 응답과 저장 사이에 중단되면 마지막 배치가 반복될 수 있습니다. VM이 수집 전에 삭제되면 Azure의 원본을 다시 읽을 수 없습니다. 수집 대상에 게스트 OS 전체 이벤트나 Azure 스크린샷은 포함되지 않습니다. 환경 설정을 제거하면 Argo CD가 전용 수집 리소스를 정리하므로 재수집을 피하려면 PVC 위치를 먼저 보관하세요.
