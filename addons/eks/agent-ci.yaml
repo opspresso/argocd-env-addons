@@ -35,6 +35,7 @@ spec:
             apiServer:
               cidrs:
                 - "{{agent_ci.api_server_cidr}}"
+            scratchRegistry: "{{agent_ci.scratch_registry}}"
       syncPolicy:
         automated:
           prune: true

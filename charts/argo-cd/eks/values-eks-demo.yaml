@@ -246,13 +246,23 @@ raw:
         description: Argo Workflows CI of the agent* repositories
         sourceRepos:
           - "https://github.com/opspresso/argocd-env-projects.git"
+        # agent-ci holds the event plumbing and the unprivileged verify Workflows, agent-ci-docker the Workflows with a
+        # privileged Docker daemon (agent-forge), agent-ci-forge the Sandbox Jobs of the agent-forge Kubernetes check.
         destinations:
           - name: "eks-demo"
             namespace: agent-ci
-        # Only the namespace agent-ci itself: CreateNamespace=true and managedNamespaceMetadata pass the project's
-        # cluster resource check too. Nothing else cluster-wide.
+          - name: "eks-demo"
+            namespace: agent-ci-docker
+          - name: "eks-demo"
+            namespace: agent-ci-forge
+        # Only these namespaces and the admission policy that confines agent-ci-forge, each by name. CreateNamespace=true
+        # and managedNamespaceMetadata pass the cluster resource check for agent-ci; the chart renders the other two.
         clusterResourceWhitelist:
           - {group: "", kind: Namespace, name: agent-ci}
+          - {group: "", kind: Namespace, name: agent-ci-docker}
+          - {group: "", kind: Namespace, name: agent-ci-forge}
+          - {group: admissionregistration.k8s.io, kind: ValidatingAdmissionPolicy, name: agent-ci-forge-sandboxes}
+          - {group: admissionregistration.k8s.io, kind: ValidatingAdmissionPolicyBinding, name: agent-ci-forge-sandboxes}
         namespaceResourceWhitelist:
           - {group: "", kind: ServiceAccount}
           - {group: "", kind: ConfigMap}

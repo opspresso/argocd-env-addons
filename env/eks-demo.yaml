@@ -61,6 +61,9 @@ app_delivery:
 agent_ci:
   # The Service IP of `kubernetes` (default namespace) that verify Pods reach on 443.
   api_server_cidr: 172.20.0.1/32
+  # The ECR prefix of the CI scratch repositories (terraform-env-opsp demo/8-agent-studio 93-ci-ecr.tf). agent-forge
+  # verify pushes its Sandbox image under it, and only images from it may run in agent-ci-forge.
+  scratch_registry: 396608815058.dkr.ecr.ap-northeast-2.amazonaws.com/agent-ci
 
 atlantis:
   acm_arn: arn:aws:acm:ap-northeast-2:396608815058:certificate/7ee515dd-b28a-4c71-b134-9b6b6fa55064
