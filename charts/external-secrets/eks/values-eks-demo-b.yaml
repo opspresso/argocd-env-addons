@@ -23,8 +23,10 @@ raw:
               - "^agentops$"
               # The app-delivery workflow reads its GitHub token (argocd-env-projects charts/delivery).
               - "^app-delivery$"
-              # agent* repository CI reads its webhook secret and checkout keys (argocd-env-projects charts/ci).
+              # agent* repository CI reads its webhook secret and checkout keys (argocd-env-projects charts/ci): agent-ci
+              # for the event plumbing and agent-plugins, agent-ci-docker for agent-forge. agent-ci-forge reads nothing.
               - "^agent-ci$"
+              - "^agent-ci-docker$"
               # rovr reads its GitHub App, model and database credentials (argocd-env-apps charts/rovr).
               - "^rovr$"
         provider:

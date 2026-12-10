@@ -144,7 +144,7 @@ ApplicationSet 의 `helm.valueFiles` 순서 그대로다.
   `# only management cluster` 주석을 단다.
 - namespace 는 `addon-<name>`. upstream 관례가 강한 것만 예외(`istio-system`, `argocd`).
 - 다른 저장소의 chart를 쓰는 ApplicationSet은 그 저장소의 namespace를 쓰고 그 저장소에서 검사한다. 지금은 `agent-ci`(argocd-env-projects
-  `charts/ci`, namespace `agent-ci`, AppProject `ci`)뿐이다. `scripts/validate.py`는 `source.repoURL`이 이 저장소가 아닌 대상을 건너뛴다.
+  `charts/ci`, namespace `agent-ci`·`agent-ci-docker`·`agent-ci-forge`, AppProject `ci`)뿐이다. `scripts/validate.py`는 `source.repoURL`이 이 저장소가 아닌 대상을 건너뛴다.
 - label `opspresso.com/group: addons`, `opspresso.com/cluster: {{cluster}}` 를 유지한다.
 - 배포를 멈출 때는 파일을 지우지 말고 `backup/` 으로 옮긴다. 되살릴 때는 반대로 옮긴다.
 - `syncPolicy.automated` 는 대부분 켜져 있다. EKS의 `argo-cd`도 자동 sync(prune·selfHeal)다.

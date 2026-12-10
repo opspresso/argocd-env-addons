@@ -1,4 +1,5 @@
-"""agent* repository CI (argocd-env-projects charts/ci): its AppProject grants one namespace and nothing else."""
+"""agent* repository CI (argocd-env-projects charts/ci): its AppProject grants three namespaces and one admission policy by name."""
+import re
 from pathlib import Path
 
 import yaml
@@ -18,15 +19,22 @@ def contexts():
             yield context
 
 
-def test_the_project_grants_only_the_agent_ci_namespace():
+NAMESPACES = ["agent-ci", "agent-ci-docker", "agent-ci-forge"]
+
+
+def test_the_project_grants_only_the_ci_namespaces_and_their_admission_policy():
     clusters = list(contexts())
     assert clusters
     for context in clusters:
         values = yaml.safe_load((ROOT / f"charts/argo-cd/{context['env']}/values-{context['cluster']}.yaml").read_text())
         project = next(r for r in values["raw"]["resources"] if r["kind"] == "AppProject" and r["metadata"]["name"] == "ci")
         spec = project["spec"]
-        assert spec["clusterResourceWhitelist"] == [{"group": "", "kind": "Namespace", "name": "agent-ci"}]
-        assert spec["destinations"] == [{"name": context["cluster"], "namespace": "agent-ci"}]
+        policy = "agent-ci-forge-sandboxes"
+        assert spec["clusterResourceWhitelist"] == [{"group": "", "kind": "Namespace", "name": n} for n in NAMESPACES] + [
+            {"group": "admissionregistration.k8s.io", "kind": "ValidatingAdmissionPolicy", "name": policy},
+            {"group": "admissionregistration.k8s.io", "kind": "ValidatingAdmissionPolicyBinding", "name": policy},
+        ]
+        assert spec["destinations"] == [{"name": context["cluster"], "namespace": n} for n in NAMESPACES]
         assert spec["sourceRepos"] == ["https://github.com/opspresso/argocd-env-projects.git"]
         assert {"group": "*", "kind": "*"} not in spec["namespaceResourceWhitelist"]
 
@@ -40,6 +48,7 @@ def test_the_application_syncs_charts_ci_into_its_namespace():
     assert template["source"]["helm"]["valuesObject"] == {
         "hooks": {"host": "ci-hooks.{{hostname.public}}"},
         "apiServer": {"cidrs": ["{{agent_ci.api_server_cidr}}"]},
+        "scratchRegistry": "{{agent_ci.scratch_registry}}",
     }
     assert "CreateNamespace=true" in template["syncPolicy"]["syncOptions"]
     assert template["syncPolicy"]["managedNamespaceMetadata"]["labels"] == {"pod-security.kubernetes.io/enforce": "baseline"}
@@ -51,3 +60,6 @@ def test_every_generated_cluster_sets_the_values_the_chart_requires():
         assert context["hostname"]["public"]
         cidr = context["agent_ci"]["api_server_cidr"]
         assert cidr.endswith("/32"), cidr
+        # An ECR repository prefix: agent-forge verify pushes under it, and agent-ci-forge admits only its images.
+        registry = context["agent_ci"]["scratch_registry"]
+        assert re.fullmatch(r"\d{12}\.dkr\.ecr\.[a-z0-9-]+\.amazonaws\.com/[a-z0-9-]+", registry), registry
