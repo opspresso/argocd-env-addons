@@ -56,6 +56,12 @@ argocd:
 app_delivery:
   enabled: true
 
+# agent* repository CI: AppProject ci (charts/argo-cd) and addons/eks/agent-ci.yaml, which syncs argocd-env-projects
+# charts/ci. The GitHub webhook host is ci-hooks.<hostname.public>.
+agent_ci:
+  # The Service IP of `kubernetes` (default namespace) that verify Pods reach on 443.
+  api_server_cidr: 172.20.0.1/32
+
 atlantis:
   acm_arn: arn:aws:acm:ap-northeast-2:396608815058:certificate/7ee515dd-b28a-4c71-b134-9b6b6fa55064
   allowlist: github.com/opspresso/terraform-*

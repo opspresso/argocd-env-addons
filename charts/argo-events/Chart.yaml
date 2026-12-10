@@ -1,0 +1,10 @@
+apiVersion: v2
+description: A Helm chart for Kubernetes
+name: argo-events
+type: application
+version: "2.4.28" # helm chart argo-events version
+
+dependencies:
+  - name: argo-events
+    repository: https://argoproj.github.io/argo-helm
+    version: "2.4.28" # helm chart argo-events version

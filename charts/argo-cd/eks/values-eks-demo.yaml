@@ -236,6 +236,40 @@ raw:
           - {group: argoproj.io, kind: CronWorkflow}
 
 
+    # agent* repository CI (argocd-env-projects charts/ci, addons/eks/agent-ci.yaml): the GitHub webhook, Argo Events
+    # bus and Sensors, the verify WorkflowTemplates and their identities. The Sensors create the Workflows; Argo CD does not.
+    - apiVersion: argoproj.io/v1alpha1
+      kind: AppProject
+      metadata:
+        name: ci
+      spec:
+        description: Argo Workflows CI of the agent* repositories
+        sourceRepos:
+          - "https://github.com/opspresso/argocd-env-projects.git"
+        destinations:
+          - name: "eks-demo"
+            namespace: agent-ci
+        # Only the namespace agent-ci itself: CreateNamespace=true and managedNamespaceMetadata pass the project's
+        # cluster resource check too. Nothing else cluster-wide.
+        clusterResourceWhitelist:
+          - {group: "", kind: Namespace, name: agent-ci}
+        namespaceResourceWhitelist:
+          - {group: "", kind: ServiceAccount}
+          - {group: "", kind: ConfigMap}
+          # The executor-only ServiceAccount token of the verify steps.
+          - {group: "", kind: Secret}
+          - {group: "", kind: ResourceQuota}
+          - {group: "", kind: LimitRange}
+          - {group: rbac.authorization.k8s.io, kind: Role}
+          - {group: rbac.authorization.k8s.io, kind: RoleBinding}
+          - {group: networking.k8s.io, kind: NetworkPolicy}
+          - {group: gateway.networking.k8s.io, kind: HTTPRoute}
+          - {group: external-secrets.io, kind: ExternalSecret}
+          - {group: argoproj.io, kind: WorkflowTemplate}
+          - {group: argoproj.io, kind: EventBus}
+          - {group: argoproj.io, kind: EventSource}
+          - {group: argoproj.io, kind: Sensor}
+
 
     - apiVersion: external-secrets.io/v1
       kind: ExternalSecret

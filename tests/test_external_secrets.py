@@ -34,10 +34,10 @@ class ExternalSecretsAWSTests(unittest.TestCase):
                     allowed = lambda namespace: any(pattern.search(namespace) for pattern in patterns)
                     self.assertEqual(allowed("agent-documents"), context.get("agent_documents_enabled", False))
                     self.assertFalse(allowed("agent-documents-tenant"))
-                    for namespace in ("argocd", "addon-grafana", "agent-studio", "agent-mcps", "agent-runway", "delivery-pool", "app-delivery", "rovr", "sample"):
+                    for namespace in ("argocd", "addon-grafana", "agent-studio", "agent-mcps", "agent-runway", "delivery-pool", "app-delivery", "agent-ci", "rovr", "sample"):
                         self.assertTrue(allowed(namespace), namespace)
                     # Tenant apps and Forge Sandboxes must never read platform credentials.
-                    for namespace in ("app-demo-dev", "app-delivery-dev", "agent-forge-workspaces", "rovr-sandboxes", "default", "vibemon", "agent-studio-x", "agent-runway-x", "agent-delivery"):
+                    for namespace in ("app-demo-dev", "app-delivery-dev", "agent-forge-workspaces", "rovr-sandboxes", "default", "vibemon", "agent-studio-x", "agent-runway-x", "agent-delivery", "agent-ci-forge"):
                         self.assertFalse(allowed(namespace), namespace)
                 controller = values["external-secrets"]
                 if context["env"] != "local":

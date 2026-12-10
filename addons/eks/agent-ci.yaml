@@ -1,0 +1,54 @@
+apiVersion: argoproj.io/v1alpha1
+kind: ApplicationSet
+metadata:
+  name: agent-ci
+spec:
+  generators:
+    - git:
+        repoURL: https://github.com/opspresso/argocd-env-addons.git
+        revision: HEAD
+        files:
+          - path: "env/eks-demo.yaml"
+
+  # agent* repository CI. The chart lives in argocd-env-projects (charts/ci) and is tested there (scripts/test.sh);
+  # scripts/validate.py skips it. Its EventBus, EventSource and Sensor kinds come from charts/argo-events.
+  template:
+    metadata:
+      name: "agent-ci" # only management cluster
+      labels:
+        app.kubernetes.io/instance: "addons-{{cluster}}"
+        opspresso.com/cluster: "{{cluster}}"
+        opspresso.com/group: "addons"
+    spec:
+      project: ci
+      destination:
+        name: "{{cluster}}"
+        namespace: agent-ci
+      source:
+        repoURL: https://github.com/opspresso/argocd-env-projects.git
+        targetRevision: HEAD
+        path: charts/ci
+        helm:
+          valuesObject:
+            hooks:
+              host: "ci-hooks.{{hostname.public}}"
+            apiServer:
+              cidrs:
+                - "{{agent_ci.api_server_cidr}}"
+      syncPolicy:
+        automated:
+          prune: true
+          selfHeal: true
+        syncOptions:
+          - CreateNamespace=true
+        # AppProject ci may create and label only this namespace.
+        managedNamespaceMetadata:
+          labels:
+            pod-security.kubernetes.io/enforce: baseline
+        # The first sync can come before charts/argo-events has installed the Argo Events CRDs.
+        retry:
+          limit: 5
+          backoff:
+            duration: 30s
+            factor: 2
+            maxDuration: 5m

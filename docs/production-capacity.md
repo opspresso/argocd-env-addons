@@ -26,6 +26,7 @@ memory limit은 7일 peak보다 충분히 크게 둔다. CPU 기반 HPA를 쓰�
 | Argo application-set / Dex / Redis | 10m/64Mi, 5m/128Mi, 10m/32Mi | 128Mi / 256Mi / 128Mi | 실제 사용량·queue 지연에 따라 조정 |
 | Argo notifications | 5m / 48Mi | 128Mi | `service.webhook.keep`으로 Keep에 전송 |
 | Argo Workflows controller / server | 20m/128Mi, 10m/128Mi | 512Mi / 256Mi | 실행 workflow 수가 늘면 controller 메모리 확인 |
+| Argo Events controller | 10m / 64Mi | 256Mi | 측정 전 초기값. EventBus·EventSource·Sensor Pod의 자원은 각 객체(argocd-env-projects `charts/ci`)가 선언 |
 | metrics-server | 10m / 64Mi | 256Mi | 2 replicas, 다른 노드에 배치, PDB 1 |
 | Prometheus adapter | 10m / 48Mi | 256Mi | 2 replicas, 다른 노드에 배치, PDB 1 |
 | Prometheus | 100m / 2560Mi | 4Gi | working set p95 2.3Gi, 80Gi PVC, 10일·60GiB retention |
