@@ -33,6 +33,9 @@ from workload_policy import policy_errors, target_platform
 
 
 APPSET_DIR = "addons"
+# A target whose chart lives in another repository (agent-ci: argocd-env-projects charts/ci) is rendered and
+# tested by that repository. A source without repoURL is a chart of this repository.
+REPOSITORY = "https://github.com/opspresso/argocd-env-addons"
 CHARTS_DIR = "charts"
 
 TEMPLATE = "values-template.yaml.j2"
@@ -113,6 +116,11 @@ def load_targets(dirs):
                     env_files = [None]
                     name = doc["metadata"]["name"]
                     namespace = doc["spec"]["destination"]["namespace"]
+
+                repository = source.get("repoURL", REPOSITORY).removesuffix(".git")
+                if repository != REPOSITORY:
+                    print("# skip {}: chart {} of {}".format(path, source.get("path"), repository))
+                    continue
 
                 targets.append({
                     "appset": path,

@@ -96,6 +96,7 @@ GENERATED = [
 EXTERNAL = [
     "/k8s/common/github/opspresso-arc/app_id", "/k8s/common/github/opspresso-arc/installation_id",
     "/k8s/common/github/opspresso-arc/private_key", "/k8s/common/keep/slack-bot-token",
+    "/k8s/common/agent-ci-github-webhook-secret", "/k8s/common/agent-ci-checkout/agent-plugins",
 ]
 
 

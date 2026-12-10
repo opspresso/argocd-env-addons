@@ -25,7 +25,7 @@ addon 공개 주소는 `*.demo.opsp.dev`, 내부 주소는 `*.demo-in.opsp.dev`�
 
 | 분류 | addon | 주소 |
 | --- | --- | --- |
-| 배포·자동화 | argo-cd, argo-workflows, arc-controller·arc-runners(GitHub Actions runner) | argocd, workflows |
+| 배포·자동화 | argo-cd, argo-workflows, argo-events, agent-ci, arc-controller·arc-runners(GitHub Actions runner) | argocd, workflows, ci-hooks |
 | 개발 도구 | gitlab, gitea, nexus | gitlab, gitea, nexus |
 | 관측·경보 | prometheus-stack, grafana, loki, alloy, keep, metrics-server, prometheus-adapter | grafana, keep, prom·loki(`demo-in`) |
 | 인증 | dex, lldap, oauth2-proxy | sso, id, auth |
@@ -455,6 +455,7 @@ OCI 항목의 최신 버전은 chart 메타데이터의 `version`이 아니라 H
 | --- | - | --- | --- |
 | alloy | ✅ | 1.16.0 | 1.16.0 (v1.22.0) |
 | argo-cd |  | 10.18.0 | 10.20.6 (v3.6.4) |
+| argo-events | ✅ | 2.4.28 | 2.4.28 (v1.9.11) |
 | argo-rollouts | ✅ | 2.43.12 | 2.43.12 (v1.10.2) |
 | argo-workflows |  | 2.0.18 | 2.0.21 (v4.1.7) |
 | atlantis |  | 7.4.0 | 7.9.0 (v0.50.0) |

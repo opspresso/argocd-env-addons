@@ -37,6 +37,40 @@ spec:
     assert targets[0]["release_name"] == "external-secrets"
 
 
+def test_load_targets_skips_charts_of_other_repositories(tmp_path, capsys):
+    addons = tmp_path / "addons" / "eks"
+    addons.mkdir(parents=True)
+    application_set = """\
+apiVersion: argoproj.io/v1alpha1
+kind: ApplicationSet
+metadata:
+  name: {name}
+spec:
+  generators:
+    - git:
+        files:
+          - path: env/eks-demo.yaml
+  template:
+    metadata:
+      name: {name}
+    spec:
+      source:
+        repoURL: {repository}
+        path: charts/{name}
+      destination:
+        namespace: {name}
+"""
+    (addons / "local.yaml").write_text(application_set.format(
+        name="local", repository="https://github.com/opspresso/argocd-env-addons.git"))
+    (addons / "other.yaml").write_text(application_set.format(
+        name="other", repository="https://github.com/opspresso/argocd-env-projects.git"))
+
+    targets = validate.load_targets([str(tmp_path / "addons")])
+
+    assert [t["chart"] for t in targets] == ["charts/local"]
+    assert "chart charts/other of https://github.com/opspresso/argocd-env-projects" in capsys.readouterr().out
+
+
 @pytest.mark.parametrize("release_name", [None, "external-secrets"])
 def test_render_uses_the_configured_helm_release_name(tmp_path, monkeypatch, release_name):
     source = {"path": "charts/external-secrets"}

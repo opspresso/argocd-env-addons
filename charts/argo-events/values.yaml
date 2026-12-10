@@ -1,0 +1,24 @@
+argo-events:
+  fullnameOverride: argo-events
+
+  # The controller reconciles EventBus, EventSource and Sensor objects in every namespace and creates their
+  # Deployments and StatefulSets there, so it keeps the upstream ClusterRole. The objects, and the resources of the
+  # Pods they create, belong to their projects (argocd-env-projects charts/ci, namespace agent-ci).
+  crds:
+    install: true
+    # Deleting the Application must not delete the CRDs and, with them, every EventSource and Sensor.
+    keep: true
+
+  controller:
+    replicas: 1
+    revisionHistoryLimit: 2
+    resources:
+      requests: {cpu: 10m, memory: 64Mi}
+      limits: {memory: 256Mi}
+
+  # The validating admission webhook stays off (upstream default): Argo CD applies only reviewed objects, and the
+  # controller reports an invalid object in its status.
+  webhook:
+    enabled: false
+    serviceAccount:
+      create: false

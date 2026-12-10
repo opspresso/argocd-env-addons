@@ -23,6 +23,9 @@ EXTERNAL = {
     "/k8s/common/github/opspresso-arc/installation_id",
     "/k8s/common/github/opspresso-arc/private_key",
     "/k8s/common/keep/slack-bot-token",
+    # agent-ci reads them from argocd-env-projects charts/ci, which this test does not scan.
+    "/k8s/common/agent-ci-github-webhook-secret",
+    "/k8s/common/agent-ci-checkout/agent-plugins",
 }
 SECRET_NAME = re.compile(r"/k8s/[A-Za-z0-9_./-]+")
 

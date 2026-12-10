@@ -1,0 +1,53 @@
+"""agent* repository CI (argocd-env-projects charts/ci): its AppProject grants one namespace and nothing else."""
+from pathlib import Path
+
+import yaml
+
+
+ROOT = Path(__file__).resolve().parents[1]
+
+
+def application_set():
+    return yaml.safe_load((ROOT / "addons/eks/agent-ci.yaml").read_text())
+
+
+def contexts():
+    for path in sorted((ROOT / "env").glob("*.yaml")):
+        context = yaml.safe_load(path.read_text())
+        if "agent_ci" in context:
+            yield context
+
+
+def test_the_project_grants_only_the_agent_ci_namespace():
+    clusters = list(contexts())
+    assert clusters
+    for context in clusters:
+        values = yaml.safe_load((ROOT / f"charts/argo-cd/{context['env']}/values-{context['cluster']}.yaml").read_text())
+        project = next(r for r in values["raw"]["resources"] if r["kind"] == "AppProject" and r["metadata"]["name"] == "ci")
+        spec = project["spec"]
+        assert spec["clusterResourceWhitelist"] == [{"group": "", "kind": "Namespace", "name": "agent-ci"}]
+        assert spec["destinations"] == [{"name": context["cluster"], "namespace": "agent-ci"}]
+        assert spec["sourceRepos"] == ["https://github.com/opspresso/argocd-env-projects.git"]
+        assert {"group": "*", "kind": "*"} not in spec["namespaceResourceWhitelist"]
+
+
+def test_the_application_syncs_charts_ci_into_its_namespace():
+    template = application_set()["spec"]["template"]["spec"]
+    assert template["project"] == "ci"
+    assert template["destination"]["namespace"] == "agent-ci"
+    assert template["source"]["repoURL"] == "https://github.com/opspresso/argocd-env-projects.git"
+    assert template["source"]["path"] == "charts/ci"
+    assert template["source"]["helm"]["valuesObject"] == {
+        "hooks": {"host": "ci-hooks.{{hostname.public}}"},
+        "apiServer": {"cidrs": ["{{agent_ci.api_server_cidr}}"]},
+    }
+    assert "CreateNamespace=true" in template["syncPolicy"]["syncOptions"]
+    assert template["syncPolicy"]["managedNamespaceMetadata"]["labels"] == {"pod-security.kubernetes.io/enforce": "baseline"}
+
+
+def test_every_generated_cluster_sets_the_values_the_chart_requires():
+    for entry in application_set()["spec"]["generators"][0]["git"]["files"]:
+        context = yaml.safe_load((ROOT / entry["path"]).read_text())
+        assert context["hostname"]["public"]
+        cidr = context["agent_ci"]["api_server_cidr"]
+        assert cidr.endswith("/32"), cidr

@@ -233,6 +233,9 @@ for name in app_id installation_id private_key; do
   external "/k8s/common/github/opspresso-arc/${name}" "GitHub Actions runner (arc-runners)"
 done
 external /k8s/common/keep/slack-bot-token "Keep 시작과 Slack 경보 (keep)"
+# The GitHub webhook secret must equal the secret of each repository webhook, and the deploy key is issued on GitHub.
+external /k8s/common/agent-ci-github-webhook-secret "agent* CI webhook (agent-ci)"
+external /k8s/common/agent-ci-checkout/agent-plugins "agent-plugins CI checkout (agent-ci)"
 if [ "$EXTERNAL" -gt 0 ]; then
   echo "  README 'External values' 의 명령으로 넣은 뒤 addon 을 다시 sync 합니다."
 fi

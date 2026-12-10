@@ -92,9 +92,13 @@ apps(`argocd-env-apps`)가 읽는 시크릿은 이 설치가 만들지 않는다
 | --- | --- | --- |
 | `/k8s/common/github/opspresso-arc/app_id`, `installation_id`, `private_key` | `arc-runners` 미동작 | GitHub App(`charts/arc-runners/README.md`) |
 | `/k8s/common/keep/slack-bot-token` | `keep` 미동작 | Slack 앱(`charts/keep/README.md`) |
+| `/k8s/common/agent-ci-github-webhook-secret` | `agent-ci` webhook 미동작 | 32 byte 이상의 무작위 값. 각 저장소 webhook의 Secret과 같아야 한다(argocd-env-projects `charts/ci/README.md`) |
+| `/k8s/common/agent-ci-checkout/agent-plugins` | agent-plugins CI 미동작 | opspresso/agent-plugins의 읽기 전용 deploy key의 개인 키 |
 
 ```bash
 aws secretsmanager create-secret --name /k8s/common/keep/slack-bot-token --secret-string "<xoxb-...>"
+aws secretsmanager create-secret --name /k8s/common/agent-ci-github-webhook-secret --secret-string "$(openssl rand -hex 32)"
+aws secretsmanager create-secret --name /k8s/common/agent-ci-checkout/agent-plugins --secret-string "$(cat <개인 키 파일>)"
 ```
 
 이미 있는 값을 바꿀 때는 `aws secretsmanager put-secret-value --secret-id <이름> --secret-string <값>`을 쓴다.
