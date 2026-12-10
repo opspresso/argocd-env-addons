@@ -1,16 +1,16 @@
 {
   "versions": {
     "alloy": {
-      "app_version": "v1.22.0",
+      "app_version": "v1.22.1",
       "chart": "grafana/alloy",
       "current": "1.16.0",
-      "version": "1.16.0"
+      "version": "1.16.1"
     },
     "argo-cd": {
       "app_version": "v3.6.4",
       "chart": "argo/argo-cd",
       "current": "10.18.0",
-      "version": "10.20.6"
+      "version": "10.20.7"
     },
     "argo-events": {
       "app_version": "v1.9.11",
@@ -108,7 +108,7 @@
       "app_version": "2.580.3",
       "chart": "jenkinsci/jenkins",
       "current": "5.13.3",
-      "version": "5.14.24"
+      "version": "5.14.26"
     },
     "keep": {
       "app_version": "0.54.3",
@@ -157,7 +157,7 @@
       "app_version": "v0.95.2",
       "chart": "prometheus/kube-prometheus-stack",
       "current": "93.3.1",
-      "version": "94.6.0"
+      "version": "94.7.1"
     },
     "rds-chart": {
       "app_version": "1.15.1",
