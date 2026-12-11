@@ -1,4 +1,4 @@
-"""agent* repository CI (argocd-env-projects charts/ci): its AppProject grants three namespaces and one admission policy by name."""
+"""agent* repository CI (argocd-env-projects charts/ci): its AppProject grants three namespaces and two admission policies by name."""
 import re
 from pathlib import Path
 
@@ -22,17 +22,17 @@ def contexts():
 NAMESPACES = ["agent-ci", "agent-ci-docker", "agent-ci-forge"]
 
 
-def test_the_project_grants_only_the_ci_namespaces_and_their_admission_policy():
+def test_the_project_grants_only_the_ci_namespaces_and_their_admission_policies():
     clusters = list(contexts())
     assert clusters
     for context in clusters:
         values = yaml.safe_load((ROOT / f"charts/argo-cd/{context['env']}/values-{context['cluster']}.yaml").read_text())
         project = next(r for r in values["raw"]["resources"] if r["kind"] == "AppProject" and r["metadata"]["name"] == "ci")
         spec = project["spec"]
-        policy = "agent-ci-forge-sandboxes"
         assert spec["clusterResourceWhitelist"] == [{"group": "", "kind": "Namespace", "name": n} for n in NAMESPACES] + [
-            {"group": "admissionregistration.k8s.io", "kind": "ValidatingAdmissionPolicy", "name": policy},
-            {"group": "admissionregistration.k8s.io", "kind": "ValidatingAdmissionPolicyBinding", "name": policy},
+            {"group": "admissionregistration.k8s.io", "kind": kind, "name": policy}
+            for policy in ["agent-ci-forge-sandboxes", "agent-ci-task-results"]
+            for kind in ["ValidatingAdmissionPolicy", "ValidatingAdmissionPolicyBinding"]
         ]
         assert spec["destinations"] == [{"name": context["cluster"], "namespace": n} for n in NAMESPACES]
         assert spec["sourceRepos"] == ["https://github.com/opspresso/argocd-env-projects.git"]
