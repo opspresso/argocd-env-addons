@@ -25,3 +25,39 @@ loki:
       enabled: True
       labels:
         release: prometheus-eks-demo
+raw:
+  resources:
+    # Loki has no authentication: any client that reaches 3100 can push and query every log. Only these collectors and
+    # readers reach it. Kubelet probes are not subject to NetworkPolicy on EKS.
+    - apiVersion: networking.k8s.io/v1
+      kind: NetworkPolicy
+      metadata:
+        name: loki
+      spec:
+        podSelector:
+          matchLabels:
+            app.kubernetes.io/name: loki
+        policyTypes: [Ingress]
+        ingress:
+          # Loki's own memberlist and gRPC.
+          - from:
+              - podSelector: {}
+          - from:
+              # Collectors (charts/alloy).
+              - namespaceSelector: {matchLabels: {kubernetes.io/metadata.name: addon-alloy}}
+                podSelector:
+                  matchExpressions:
+                    - {key: app.kubernetes.io/name, operator: In, values: [alloy, eks-authenticator-logs]}
+              - namespaceSelector: {matchLabels: {kubernetes.io/metadata.name: addon-alloy}}
+                podSelector: {matchLabels: {app: azure-compute}}
+              # Readers: Grafana, Keep's Loki provider, Agent Runway step and app logs, and the Prometheus scrape.
+              - namespaceSelector: {matchLabels: {kubernetes.io/metadata.name: addon-grafana}}
+                podSelector: {matchLabels: {app.kubernetes.io/name: grafana}}
+              - namespaceSelector: {matchLabels: {kubernetes.io/metadata.name: addon-keep}}
+                podSelector: {matchLabels: {app.kubernetes.io/name: keep, app.kubernetes.io/component: backend}}
+              - namespaceSelector: {matchLabels: {kubernetes.io/metadata.name: agent-runway}}
+                podSelector: {matchLabels: {app.kubernetes.io/name: agent-runway}}
+              - namespaceSelector: {matchLabels: {kubernetes.io/metadata.name: addon-prometheus}}
+                podSelector: {matchLabels: {app.kubernetes.io/name: prometheus}}
+            ports:
+              - {protocol: TCP, port: 3100}
