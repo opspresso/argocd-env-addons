@@ -31,7 +31,7 @@ public ALB로 열린다. `*.demo-in.opsp.dev` 이름도 public ALB에 Host heade
 | 개발 도구 | gitlab, gitea, nexus | gitlab, gitea, nexus |
 | 관측·경보 | prometheus-stack, grafana, loki, alloy, keep, metrics-server, prometheus-adapter | grafana, keep |
 | 인증 | dex, lldap, oauth2-proxy | sso, id, auth |
-| 기반 | istio, gateway-api-crds, external-secrets, eks-network-policy, aws-controllers, kro, storage-class, ingress-class | - |
+| 기반 | istio, gateway-api-crds, external-secrets, eks-network-policy, cluster-admission-policies, aws-controllers, kro, storage-class, ingress-class | - |
 
 `backup/`에 보관한 addon(배포하지 않음): argo-rollouts, atlantis, external-dns, jenkins, kite.
 
@@ -263,6 +263,29 @@ Policy Controller를 활성화한다. NodeClass의 `networkPolicy: DefaultAllow`
    - Argo CD 내부 통신
    - Studio → 서비스 API/MCP, 서비스 → Studio 정책 callback
 3. Studio·Memory·Knowledge에 Sandbox 관리 권한이 없는지 확인한다.
+
+### 노드 agent 권한 제한 (cluster-admission-policies)
+
+`addons/eks/cluster-admission-policies.yaml`은 클러스터 전체에 적용할 ValidatingAdmissionPolicy를 설치한다. AppProject
+`addons`가 모든 cluster resource를 허용하므로 AppProject는 바꾸지 않는다.
+
+`efs-csi-node-own-node`는 EFS CSI node DaemonSet(EKS addon `aws-efs-csi-driver`, terraform-env-demo `demo/5-eks`)의
+ServiceAccount `efs-csi-node-sa`를 제한한다. 이 계정의 ClusterRole은 모든 Node를 patch할 수 있다. driver에 필요한 것은
+자기 Node에서 시작 taint `efs.csi.aws.com/agent-not-ready`를 지우는 것뿐이다. 이 권한이 노출되면 다른 Node의 label·taint를
+바꿔 Pod를 공격자가 장악한 노드로 끌어올 수 있다. policy는 다음을 요구한다.
+
+- 요청한 Pod token의 node 이름(`authentication.kubernetes.io/node-name`)과 대상 Node가 같다. Pod에 묶인 token만 이 값을
+  가진다(feature `ServiceAccountTokenPodNodeInfo`).
+- taint는 줄기만 하며, 지울 수 있는 taint는 `efs.csi.aws.com/agent-not-ready`뿐이다.
+- label·annotation·finalizer·owner reference와 `unschedulable`·`providerID`·`podCIDRs`를 바꾸지 않는다. 없는 객체를 가리키는
+  owner reference는 garbage collector가 Node를 지우게 한다.
+
+`failurePolicy: Fail`이고 `efs-csi-node-sa`의 요청에만 적용한다. 동기화 후 다음을 확인한다.
+
+1. `kubectl -n kube-system get ds efs-csi-node`의 desired와 ready가 같다.
+2. 10분 동안 `kubectl -n kube-system logs -l app=efs-csi-node -c efs-plugin`에 `Forbidden`이나 `denied request`가 없다.
+3. 다른 Node patch는 거부된다:
+   `kubectl patch node <다른 node> --type=merge -p '{"metadata":{"labels":{"x":"y"}}}' --dry-run=server --as=system:serviceaccount:kube-system:efs-csi-node-sa --as-user-extra=authentication.kubernetes.io/node-name=<efs Pod의 node>`
 
 ### Agent Runway 전용 리소스 (kro·ACK·chart)
 

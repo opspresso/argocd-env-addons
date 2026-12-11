@@ -1,0 +1,44 @@
+apiVersion: argoproj.io/v1alpha1
+kind: ApplicationSet
+metadata:
+  name: cluster-admission-policies
+spec:
+  generators:
+    - git:
+        repoURL: https://github.com/opspresso/argocd-env-addons.git
+        revision: HEAD
+        files:
+          - path: "env/eks-demo.yaml"
+  template:
+    metadata:
+      name: "cluster-admission-policies-{{cluster}}"
+      annotations:
+        argocd.argoproj.io/manifest-generate-paths: /charts/cluster-admission-policies
+      labels:
+        app.kubernetes.io/instance: "addons-{{cluster}}"
+        opspresso.com/cluster: "{{cluster}}"
+        opspresso.com/group: addons
+    spec:
+      project: addons
+      destination:
+        name: "{{cluster}}"
+        namespace: kube-system
+      source:
+        repoURL: https://github.com/opspresso/argocd-env-addons.git
+        targetRevision: HEAD
+        path: charts/cluster-admission-policies
+        helm:
+          valueFiles:
+            - values.yaml
+            - "{{env}}/values-{{cluster}}.yaml"
+      syncPolicy:
+        automated:
+          prune: true
+          selfHeal: true
+        # Retry transient failures, such as a CR applied before its CRD exists.
+        retry:
+          limit: 5
+          backoff:
+            duration: 10s
+            factor: 2
+            maxDuration: 3m

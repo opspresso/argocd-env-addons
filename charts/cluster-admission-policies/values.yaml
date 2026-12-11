@@ -1,0 +1,53 @@
+raw:
+  resources:
+    # The EFS CSI node DaemonSet (EKS addon aws-efs-csi-driver, terraform-env-demo demo/5-eks) runs as efs-csi-node-sa,
+    # whose ClusterRole lets it patch every Node. The driver needs that only to remove its startup taint
+    # efs.csi.aws.com/agent-not-ready from its own Node. A kubelet may not change its own taints (NodeRestriction), but this
+    # token could relabel or untaint any Node and steer Pods onto a node it controls. The token of a Pod carries the
+    # name of its node (user extra authentication.kubernetes.io/node-name), so the policy limits the account to its own
+    # Node and to that one taint.
+    - apiVersion: admissionregistration.k8s.io/v1
+      kind: ValidatingAdmissionPolicy
+      metadata:
+        name: efs-csi-node-own-node
+      spec:
+        failurePolicy: Fail
+        matchConstraints:
+          resourceRules:
+            - apiGroups: [""]
+              apiVersions: ["v1"]
+              resources: [nodes]
+              operations: [UPDATE]
+        matchConditions:
+          - name: efs-csi-node
+            expression: request.userInfo.username == 'system:serviceaccount:kube-system:efs-csi-node-sa'
+        validations:
+          - expression: >-
+              'authentication.kubernetes.io/node-name' in request.userInfo.extra &&
+              request.userInfo.extra['authentication.kubernetes.io/node-name'] == [object.metadata.name]
+            message: efs-csi-node-sa changes only the Node its Pod runs on.
+          - expression: >-
+              object.spec.?taints.orValue([]).all(t, t in oldObject.spec.?taints.orValue([])) &&
+              oldObject.spec.?taints.orValue([]).all(t,
+              t.key == 'efs.csi.aws.com/agent-not-ready' || t in object.spec.?taints.orValue([]))
+            message: efs-csi-node-sa only removes the taint efs.csi.aws.com/agent-not-ready.
+          # An owner reference to a missing object makes the garbage collector delete the Node, and a finalizer blocks
+          # its deletion.
+          - expression: >-
+              object.metadata.?labels.orValue({}) == oldObject.metadata.?labels.orValue({}) &&
+              object.metadata.?annotations.orValue({}) == oldObject.metadata.?annotations.orValue({}) &&
+              object.metadata.?finalizers.orValue([]) == oldObject.metadata.?finalizers.orValue([]) &&
+              object.metadata.?ownerReferences.orValue([]) == oldObject.metadata.?ownerReferences.orValue([])
+            message: efs-csi-node-sa changes no Node label, annotation, finalizer or owner reference.
+          - expression: >-
+              object.spec.?unschedulable.orValue(false) == oldObject.spec.?unschedulable.orValue(false) &&
+              object.spec.?providerID.orValue('') == oldObject.spec.?providerID.orValue('') &&
+              object.spec.?podCIDRs.orValue([]) == oldObject.spec.?podCIDRs.orValue([])
+            message: efs-csi-node-sa does not cordon a Node or change its provider ID or Pod CIDRs.
+    - apiVersion: admissionregistration.k8s.io/v1
+      kind: ValidatingAdmissionPolicyBinding
+      metadata:
+        name: efs-csi-node-own-node
+      spec:
+        policyName: efs-csi-node-own-node
+        validationActions: [Deny]
