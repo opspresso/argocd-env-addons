@@ -31,7 +31,7 @@ public ALB로 열린다. `*.demo-in.opsp.dev` 이름도 public ALB에 Host heade
 | 개발 도구 | gitlab, gitea, nexus | gitlab, gitea, nexus |
 | 관측·경보 | prometheus-stack, grafana, loki, alloy, keep, metrics-server, prometheus-adapter | grafana, keep |
 | 인증 | dex, lldap, oauth2-proxy | sso, id, auth |
-| 기반 | istio, gateway-api-crds, external-secrets, eks-network-policy, aws-controllers, kro, storage-class, ingress-class | - |
+| 기반 | istio, gateway-api-crds, external-secrets, eks-network-policy, cluster-admission-policies, aws-controllers, kro, storage-class, ingress-class | - |
 
 `backup/`에 보관한 addon(배포하지 않음): argo-rollouts, atlantis, external-dns, jenkins, kite.
 
@@ -263,6 +263,12 @@ Policy Controller를 활성화한다. NodeClass의 `networkPolicy: DefaultAllow`
    - Argo CD 내부 통신
    - Studio → 서비스 API/MCP, 서비스 → Studio 정책 callback
 3. Studio·Memory·Knowledge에 Sandbox 관리 권한이 없는지 확인한다.
+
+### 노드 agent 권한 제한 (cluster-admission-policies)
+
+`addons/eks/cluster-admission-policies.yaml`은 클러스터 전체에 적용할 ValidatingAdmissionPolicy를 설치한다. 첫 policy
+`efs-csi-node-own-node`는 EFS CSI node의 ServiceAccount가 자기 Node의 시작 taint만 지우게 제한한다. 규칙과 동기화 후
+확인 절차는 [cluster-admission-policies README](charts/cluster-admission-policies/README.md)에 있다.
 
 ### Agent Runway 전용 리소스 (kro·ACK·chart)
 
