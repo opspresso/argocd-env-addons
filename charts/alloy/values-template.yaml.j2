@@ -23,7 +23,6 @@ alloy:
 raw:
   resources:
     # Auto Mode DefaultDeny also applies to infrastructure DaemonSets.
-    # DNS rules follow Loki's load balancer addresses without allowing all HTTP.
     - apiVersion: networking.k8s.aws/v1alpha1
       kind: ApplicationNetworkPolicy
       metadata:
@@ -65,11 +64,15 @@ raw:
               - protocol: TCP
                 port: 443
           - to:
-              - domainNames:
-                  - {{loki.hostname}}
+              - namespaceSelector:
+                  matchLabels:
+                    kubernetes.io/metadata.name: addon-loki
+                podSelector:
+                  matchLabels:
+                    app.kubernetes.io/name: loki
             ports:
               - protocol: TCP
-                port: 80
+                port: 3100
 {% if eks_authenticator_logs is defined %}
 {% include 'eks-authenticator-logs.yaml.j2' %}
 {%- endif %}

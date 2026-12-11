@@ -17,16 +17,8 @@ kube-prometheus-stack:
 
 {% endif %}
   prometheus:
-    route:
-      main:
-        enabled: {{ env == 'eks' }}
-        parentRefs:
-          - group: gateway.networking.k8s.io
-            kind: Gateway
-            name: istio-ingressgateway
-            namespace: istio-system
-        hostnames:
-          - "prom.{{hostname.internal}}"
+    # No route: Prometheus has no authentication, and every route on the ingress gateway is public. Grafana reads the
+    # Service.
     prometheusSpec:
 {% if resources is defined and not resources.enabled %}
       resources: null

@@ -93,16 +93,8 @@ kube-prometheus-stack:
 
 
   prometheus:
-    route:
-      main:
-        enabled: True
-        parentRefs:
-          - group: gateway.networking.k8s.io
-            kind: Gateway
-            name: istio-ingressgateway
-            namespace: istio-system
-        hostnames:
-          - "prom.demo-in.opsp.dev"
+    # No route: Prometheus has no authentication, and every route on the ingress gateway is public. Grafana reads the
+    # Service.
     prometheusSpec:
 
       # Nothing scraped here carries a cluster label, so every dashboard's

@@ -158,7 +158,7 @@ grafana:
       - name: Loki
         type: loki
         uid: loki
-        url: http://{{loki.hostname}}
+        url: {{loki.url}}
         access: proxy
 {% endif %}
 {% if grafana.datasource is defined %}

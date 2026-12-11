@@ -19,7 +19,7 @@ Sandbox뿐 아니라 Alloy에도 적용되므로 다음 통신을 명시적으�
 
 - 노드 서브넷 → Alloy TCP 12345: kubelet readiness 검사
 - Alloy → cluster DNS UDP/TCP 53, Kubernetes API Service TCP 443: Pod 탐색
-- Alloy → `loki.hostname` TCP 80: Loki 로그 전송. DNS 정책이 로드밸런서 IP 변경을 추적합니다.
+- Alloy → `addon-loki`의 Loki Pod TCP 3100: 로그 전송(`loki.url`, cluster 안 Service)
 
 정책은 `addon-alloy`의 Alloy Pod만 선택합니다. 노드의 기본 차단과
 `agent-forge-workspaces`의 격리 정책은 유지합니다. 노드 서브넷이나 Service CIDR을

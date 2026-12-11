@@ -128,7 +128,7 @@ alloy:
 
         loki.write "default" {
           endpoint {
-            url = "http://loki.demo-in.opsp.dev/loki/api/v1/push"
+            url = "http://loki.addon-loki.svc.cluster.local:3100/loki/api/v1/push"
           }
 
           external_labels = {
@@ -149,7 +149,6 @@ alloy:
 raw:
   resources:
     # Auto Mode DefaultDeny also applies to infrastructure DaemonSets.
-    # DNS rules follow Loki's load balancer addresses without allowing all HTTP.
     - apiVersion: networking.k8s.aws/v1alpha1
       kind: ApplicationNetworkPolicy
       metadata:
@@ -187,11 +186,15 @@ raw:
               - protocol: TCP
                 port: 443
           - to:
-              - domainNames:
-                  - loki.demo-in.opsp.dev
+              - namespaceSelector:
+                  matchLabels:
+                    kubernetes.io/metadata.name: addon-loki
+                podSelector:
+                  matchLabels:
+                    app.kubernetes.io/name: loki
             ports:
               - protocol: TCP
-                port: 80
+                port: 3100
 
     - apiVersion: v1
       kind: ServiceAccount
