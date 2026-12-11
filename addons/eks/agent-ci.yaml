@@ -36,6 +36,9 @@ spec:
               cidrs:
                 - "{{agent_ci.api_server_cidr}}"
             scratchRegistry: "{{agent_ci.scratch_registry}}"
+            release:
+              registry: "{{agent_ci.release_registry}}"
+              secretsRoleArn: "{{agent_ci.release_secrets_role_arn}}"
       syncPolicy:
         automated:
           prune: true

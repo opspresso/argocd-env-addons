@@ -1,4 +1,4 @@
-"""agent* repository CI (argocd-env-projects charts/ci): its AppProject grants three namespaces and two admission policies by name."""
+"""agent* repository CI (argocd-env-projects charts/ci): its AppProject grants four namespaces and two admission policies by name."""
 import re
 from pathlib import Path
 
@@ -19,7 +19,7 @@ def contexts():
             yield context
 
 
-NAMESPACES = ["agent-ci", "agent-ci-docker", "agent-ci-forge"]
+NAMESPACES = ["agent-ci", "agent-ci-docker", "agent-ci-forge", "agent-release"]
 
 
 def test_the_project_grants_only_the_ci_namespaces_and_their_admission_policies():
@@ -49,6 +49,10 @@ def test_the_application_syncs_charts_ci_into_its_namespace():
         "hooks": {"host": "ci-hooks.{{hostname.public}}"},
         "apiServer": {"cidrs": ["{{agent_ci.api_server_cidr}}"]},
         "scratchRegistry": "{{agent_ci.scratch_registry}}",
+        "release": {
+            "registry": "{{agent_ci.release_registry}}",
+            "secretsRoleArn": "{{agent_ci.release_secrets_role_arn}}",
+        },
     }
     assert "CreateNamespace=true" in template["syncPolicy"]["syncOptions"]
     assert template["syncPolicy"]["managedNamespaceMetadata"]["labels"] == {"pod-security.kubernetes.io/enforce": "baseline"}
@@ -63,3 +67,8 @@ def test_every_generated_cluster_sets_the_values_the_chart_requires():
         # An ECR repository prefix: agent-forge verify pushes under it, and agent-ci-forge admits only its images.
         registry = context["agent_ci"]["scratch_registry"]
         assert re.fullmatch(r"\d{12}\.dkr\.ecr\.[a-z0-9-]+\.amazonaws\.com/[a-z0-9-]+", registry), registry
+        # The release publishes to the prod agent-forge repository of the same account and region.
+        release = context["agent_ci"]["release_registry"]
+        assert release == registry.rsplit("/", 1)[0] + "/agent-forge", release
+        account = registry.split(".", 1)[0]
+        assert context["agent_ci"]["release_secrets_role_arn"] == f"arn:aws:iam::{account}:role/agent-release-secrets"

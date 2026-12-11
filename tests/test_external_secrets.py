@@ -37,7 +37,9 @@ class ExternalSecretsAWSTests(unittest.TestCase):
                     for namespace in ("argocd", "addon-grafana", "agent-studio", "agent-mcps", "agent-runway", "delivery-pool", "app-delivery", "agent-ci", "agent-ci-docker", "rovr", "sample"):
                         self.assertTrue(allowed(namespace), namespace)
                     # Tenant apps and Forge Sandboxes must never read platform credentials.
-                    for namespace in ("app-demo-dev", "app-delivery-dev", "agent-forge-workspaces", "rovr-sandboxes", "default", "vibemon", "agent-studio-x", "agent-runway-x", "agent-delivery", "agent-ci-forge"):
+                    for namespace in ("app-demo-dev", "app-delivery-dev", "agent-forge-workspaces", "rovr-sandboxes", "default", "vibemon", "agent-studio-x", "agent-runway-x", "agent-delivery", "agent-ci-forge",
+                                      # agent-release reads only through its own SecretStore (argocd-env-projects charts/ci).
+                                      "agent-release"):
                         self.assertFalse(allowed(namespace), namespace)
                 controller = values["external-secrets"]
                 if context["env"] != "local":

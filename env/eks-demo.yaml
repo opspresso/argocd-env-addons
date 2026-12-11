@@ -64,6 +64,12 @@ agent_ci:
   # The ECR prefix of the CI scratch repositories (terraform-env-opsp demo/8-agent-studio 93-ci-ecr.tf). agent-forge
   # verify pushes its Sandbox image under it, and only images from it may run in agent-ci-forge.
   scratch_registry: 396608815058.dkr.ecr.ap-northeast-2.amazonaws.com/agent-ci
+  # The prod ECR repository of agent-forge (terraform-env-opsp demo/8-agent-studio 90-ecr.tf). The release Workflow
+  # (namespace agent-release) publishes v<version> and sandbox-v<version> to it.
+  release_registry: 396608815058.dkr.ecr.ap-northeast-2.amazonaws.com/agent-forge
+  # The role that the SecretStore of agent-release assumes to read /agent-release/* (terraform-env-opsp
+  # demo/7-eks-shared output agent_release_secrets_role_arn).
+  release_secrets_role_arn: arn:aws:iam::396608815058:role/agent-release-secrets
 
 atlantis:
   acm_arn: arn:aws:acm:ap-northeast-2:396608815058:certificate/7ee515dd-b28a-4c71-b134-9b6b6fa55064
