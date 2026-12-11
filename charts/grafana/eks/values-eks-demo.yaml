@@ -1343,7 +1343,7 @@ grafana:
                   type: prometheus
                   uid: prometheus
                 editorMode: code
-                expr: min by (cluster, job, instance) (up{job=~"node-exporter|kubelet|apiserver|kube-state-metrics|addon-loki/loki|alloy"})
+                expr: min by (cluster, job, instance) (up{job=~"node-exporter|kubelet|apiserver|kube-state-metrics|addon-loki/loki|alloy|addon-alloy/eks-authenticator-logs"})
                 instant: true
                 range: false
                 refId: A
@@ -1389,7 +1389,7 @@ grafana:
                 editorMode: code
                 expr: absent(up{job="node-exporter"}) or absent(up{job="kubelet"}) or absent(up{job="apiserver"})
                   or absent(up{job="kube-state-metrics"}) or absent(up{job="addon-loki/loki"})
-                  or absent(up{job="alloy"})
+                  or absent(up{job="alloy"}) or absent(up{job="addon-alloy/eks-authenticator-logs"})
                 instant: true
                 range: false
                 refId: A
@@ -1517,14 +1517,16 @@ grafana:
             title: Liveness probes failing for several pods on one node
             uid: addons-node-liveness-burst
           - annotations:
-              description: Alloy discarded these entries, so they are not in Loki and cannot
-                be sent again. Alloy retries 429, 5xx and connection errors without a limit,
-                so a drop means that Loki rejected a batch with another 4xx (a wrong push
-                URL, an entry that Loki refuses) or that a batch went over max_streams. Read
-                the alloy logs for "final error sending batch" and run sum by (node) (increase(loki_write_dropped_entries_total[5m]))
-                to find the nodes.
-              summary: '{{`{{ printf "%.0f" $values.A.Value }}`}} log entries dropped in 5
-                minutes (reason {{`{{ $labels.reason }}`}})'
+              description: These entries are not in Loki and are not sent again. Alloy (job
+                alloy) retries 429, 5xx and connection errors without a limit, so its drops
+                mean that Loki rejected a batch with another 4xx or that a batch went over
+                max_streams; read the alloy logs for "final error sending batch" and run sum
+                by (node) (increase(loki_write_dropped_entries_total[5m])) to find the nodes.
+                The EKS authenticator collector (job addon-alloy/eks-authenticator-logs, reason
+                send_failed) retries only 429, 502, 503 and 504; read its logs for the otlp_http/loki
+                exporter error.
+              summary: '{{`{{ printf "%.0f" $values.A.Value }}`}} log entries from {{`{{ $labels.job
+                }}`}} dropped in 5 minutes (reason {{`{{ $labels.reason }}`}})'
             condition: C
             data:
             - datasourceUid: prometheus
@@ -1533,7 +1535,11 @@ grafana:
                   type: prometheus
                   uid: prometheus
                 editorMode: code
-                expr: sum by (cluster, reason) (increase(loki_write_dropped_entries_total[5m]))
+                expr: sum by (cluster, job, reason) (increase(loki_write_dropped_entries_total[5m]))
+                  or label_replace(sum by (cluster, job) (otelcol_exporter_send_failed_log_records{exporter="otlp_http/loki"}
+                  unless last_over_time(otelcol_exporter_send_failed_log_records{exporter="otlp_http/loki"}[1h]
+                  offset 5m)) or sum by (cluster, job) (increase(otelcol_exporter_send_failed_log_records{exporter="otlp_http/loki"}[5m])),
+                  "reason", "send_failed", "", "")
                 instant: true
                 range: false
                 refId: A
@@ -1561,16 +1567,19 @@ grafana:
               scope: cluster
               severity: critical
             noDataState: OK
-            title: Alloy dropped log entries
+            title: Logs dropped before reaching Loki
             uid: addons-loki-logs-dropped
           - annotations:
-              description: Alloy keeps these logs and sends them again, so logs reach Loki
-                late. Logs that kubelet rotates away before Alloy reads them are lost without
-                a drop count. Status -1 means no HTTP response (connection refused, DNS, timeout,
-                network policy). Check the loki-0 pod in addon-loki and the alloy logs for
-                "error sending batch, will retry". A Loki restart of a few minutes does not
-                reach this alert.
-              summary: Alloy requests to Loki fail with status {{`{{ $labels.status_code }}`}}
+              description: The logs are kept and sent again, so they reach Loki late. Alloy
+                (job alloy) reports the HTTP status; -1 means no HTTP response (connection
+                refused, DNS, timeout, network policy). Logs that kubelet rotates away before
+                Alloy reads them are lost without a drop count. The EKS authenticator collector
+                reports status queued while batches wait in its persistent queue; when the
+                queue is full, it reads the same CloudWatch page again at the next poll. Check
+                the loki-0 pod in addon-loki. A Loki restart of a few minutes does not reach
+                this alert.
+              summary: '{{`{{ $labels.job }}`}} cannot push logs to Loki (status {{`{{ $labels.status_code
+                }}`}})'
             condition: C
             data:
             - datasourceUid: prometheus
@@ -1579,7 +1588,9 @@ grafana:
                   type: prometheus
                   uid: prometheus
                 editorMode: code
-                expr: sum by (cluster, status_code) (rate(loki_write_request_duration_seconds_count{status_code!~"2.."}[5m]))
+                expr: sum by (cluster, job, status_code) (rate(loki_write_request_duration_seconds_count{status_code!~"2.."}[5m]))
+                  or label_replace(sum by (cluster, job) (otelcol_exporter_queue_size{exporter="otlp_http/loki"}),
+                  "status_code", "queued", "", "")
                 instant: true
                 range: false
                 refId: A
@@ -1607,7 +1618,7 @@ grafana:
               scope: cluster
               severity: warning
             noDataState: OK
-            title: Alloy requests to Loki failing
+            title: Log pushes to Loki failing
             uid: addons-loki-write-errors
     cni-health.yaml:
       secret:

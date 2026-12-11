@@ -124,12 +124,12 @@ Grafana 규칙으로 중복하지 않는다.
 | Kernel vmalloc growing steadily for 6 hours | 최근 2시간 구간 3개가 모두 64MiB 넘게 증가. 한 구간이라도 32MiB 미만이면 해소. 6시간 기록이 없는 노드는 제외 | 15분 | warning |
 | Tasks stalled on memory above 10% | 메모리 PSI | 2분 | warning |
 | Node CPU busy above 90% | 비유휴 CPU | 10분 | warning |
-| Core monitoring target down | node-exporter·kubelet·apiserver·kube-state-metrics·Loki·Alloy target의 `up=0` | 5분 | warning |
+| Core monitoring target down | node-exporter·kubelet·apiserver·kube-state-metrics·Loki·Alloy·EKS 인증 로그 수집기 target의 `up=0` | 5분 | warning |
 | Core monitoring job has no targets | 위 job이 discovery에서 사라짐 | 2분 | critical |
 | Several containers restarting on one node | 한 노드에서 10분 안에 서로 다른 컨테이너 3개 이상 재시작 | 즉시 | warning |
 | Liveness probes failing for several pods on one node | 한 kubelet에서 5분 안에 Pod 2개 이상 liveness 실패 | 즉시 | warning |
-| Alloy dropped log entries | 5분 안에 `loki_write_dropped_entries_total`이 증가. `reason`별 | 즉시 | critical |
-| Alloy requests to Loki failing | 2xx가 아닌 Loki 요청이 5분 rate >0. `status_code`별 | 10분 | warning |
+| Logs dropped before reaching Loki | Alloy·EKS 인증 로그 수집기가 5분 안에 로그를 버림. `job`·`reason`별 | 즉시 | critical |
+| Log pushes to Loki failing | Alloy의 2xx가 아닌 Loki 요청 5분 rate >0, 또는 수집기 전송 대기열 >0. `job`·`status_code`별 | 10분 | warning |
 
 vmalloc 증가 경보는 계속 늘어나는 누수만 잡는다. 볼륨이 있는 Pod가 노드에 한꺼번에 배치되면 vmalloc이 한 번에 수백 MiB
 올라간 뒤 그대로 유지된다. 예전 규칙(6시간 전 대비 256MiB)은 이 계단을 누수로 보고 6시간 동안 경보를 유지했다.
