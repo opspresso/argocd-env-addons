@@ -63,12 +63,15 @@ raw:
   resources:
 {%- if argocd is defined %}
     # SSO users of the platform team edit workflows in default and read them in every namespace.
+    # Argo omits the groups claim of a user in no group, and a rule that names an absent claim fails to
+    # compile; Argo then refuses every request instead of trying the next rule. So the rule reads the claim
+    # with get(), which gives nil for an absent key, and a user in no group falls through to sso-member.
     - apiVersion: v1
       kind: ServiceAccount
       metadata:
         name: sso-team
         annotations:
-          workflows.argoproj.io/rbac-rule: "{% for g in sso.admin_groups %}'{{g}}' in groups{% if not loop.last %} || {% endif %}{% endfor %}"
+          workflows.argoproj.io/rbac-rule: "{% for g in sso.admin_groups %}'{{g}}' in (get($env, 'groups') ?? []){% if not loop.last %} || {% endif %}{% endfor %}"
           workflows.argoproj.io/rbac-rule-precedence: "1"
     - apiVersion: v1
       kind: Secret
