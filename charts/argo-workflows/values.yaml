@@ -20,13 +20,19 @@ argo-workflows:
     workflowRestrictions:
       templateReferencing: Strict
 
-    # Applies only where a Workflow and its WorkflowTemplate leave these unset.
+    # Applies only where a Workflow and its WorkflowTemplate leave these unset:
+    # the controller merges them field by field (strategic merge), so a template
+    # that sets one TTL field still gets the others from here.
     # Successful Pods go at once; failed Pods and Workflows stay a day for logs.
+    # The TTL counts phase Error (a step that could not run) as neither success
+    # nor failure, so only secondsAfterCompletion removes such a Workflow; it
+    # stays a day like a failed one.
     workflowDefaults:
       spec:
         ttlStrategy:
           secondsAfterSuccess: 3600
           secondsAfterFailure: 86400
+          secondsAfterCompletion: 86400
         podGC:
           strategy: OnPodSuccess
         volumeClaimGC:
