@@ -42,7 +42,14 @@ class AppDeliveryProfileTests(unittest.TestCase):
             kinds = {r["kind"] for r in values["raw"]["resources"]}
             self.assertFalse(kinds & {"Application", "ApplicationSet"})
 
-    def test_the_delivery_project_grants_cluster_scope_only_to_its_kinds_and_admission_policies_by_name(self):
+    def test_the_delivery_project_grants_cluster_scope_only_to_the_objects_of_charts_delivery_by_name(self):
+        # The namespace of CreateNamespace=true and every cluster-scoped object that argocd-env-projects charts/delivery
+        # renders: three ClusterRoles with their bindings and two admission policies with their bindings.
+        roles = [
+            {"group": "rbac.authorization.k8s.io", "kind": kind, "name": name}
+            for name in ["delivery-verify", "agent-runway-resources", "agent-runway-services"]
+            for kind in ["ClusterRole", "ClusterRoleBinding"]
+        ]
         policies = [
             {"group": "admissionregistration.k8s.io", "kind": kind, "name": name}
             for name in ["app-delivery-arguments", "app-delivery-task-results"]
@@ -52,9 +59,8 @@ class AppDeliveryProfileTests(unittest.TestCase):
             project = resource(rendered_values(context["cluster"]), "AppProject", "delivery")
             with self.subTest(cluster=context["cluster"]):
                 self.assertEqual(project["spec"]["clusterResourceWhitelist"], [
-                    {"group": "", "kind": "Namespace"},
-                    {"group": "rbac.authorization.k8s.io", "kind": "ClusterRole"},
-                    {"group": "rbac.authorization.k8s.io", "kind": "ClusterRoleBinding"},
+                    {"group": "", "kind": "Namespace", "name": "app-delivery"},
+                    *roles,
                     *policies,
                 ])
                 self.assertEqual(project["spec"]["destinations"], [{"name": context["cluster"], "namespace": "app-delivery"}])
