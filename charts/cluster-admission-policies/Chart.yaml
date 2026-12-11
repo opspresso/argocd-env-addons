@@ -2,7 +2,7 @@ apiVersion: v2
 name: cluster-admission-policies
 description: Cluster-wide ValidatingAdmissionPolicies that narrow the permissions of node agents
 type: application
-version: 1.0.0
+version: "0.2.5" # helm chart raw version
 
 dependencies:
 - name: raw

@@ -1,6 +1,6 @@
 # Cluster admission policies
 
-클러스터 전체에 적용하는 ValidatingAdmissionPolicy를 설치합니다. `addons/eks/cluster-admission-policies.yaml`이 배포하며,
+클러스터 전체에 적용하는 ValidatingAdmissionPolicy를 설치합니다. `addons/eks/cluster-admission-policies.yaml`이 배포하며(namespace `addon-cluster-admission-policies`, policy는 cluster 범위),
 AppProject `addons`가 모든 cluster resource를 허용하므로 AppProject는 바꾸지 않습니다.
 
 ## efs-csi-node-own-node
