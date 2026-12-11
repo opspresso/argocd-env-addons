@@ -255,14 +255,18 @@ raw:
             namespace: agent-ci-docker
           - name: "eks-demo"
             namespace: agent-ci-forge
-        # Only these namespaces and the admission policy that confines agent-ci-forge, each by name. CreateNamespace=true
-        # and managedNamespaceMetadata pass the cluster resource check for agent-ci; the chart renders the other two.
+        # Only these namespaces and two admission policies, each by name: agent-ci-forge-sandboxes confines agent-ci-forge,
+        # and agent-ci-task-results keeps template expressions out of step outputs in the Workflow namespaces.
+        # CreateNamespace=true and managedNamespaceMetadata pass the cluster resource check for agent-ci; the chart renders
+        # the other two namespaces.
         clusterResourceWhitelist:
           - {group: "", kind: Namespace, name: agent-ci}
           - {group: "", kind: Namespace, name: agent-ci-docker}
           - {group: "", kind: Namespace, name: agent-ci-forge}
           - {group: admissionregistration.k8s.io, kind: ValidatingAdmissionPolicy, name: agent-ci-forge-sandboxes}
           - {group: admissionregistration.k8s.io, kind: ValidatingAdmissionPolicyBinding, name: agent-ci-forge-sandboxes}
+          - {group: admissionregistration.k8s.io, kind: ValidatingAdmissionPolicy, name: agent-ci-task-results}
+          - {group: admissionregistration.k8s.io, kind: ValidatingAdmissionPolicyBinding, name: agent-ci-task-results}
         namespaceResourceWhitelist:
           - {group: "", kind: ServiceAccount}
           - {group: "", kind: ConfigMap}
