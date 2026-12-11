@@ -274,9 +274,11 @@ raw:
             namespace: agent-ci-forge
           - name: "eks-demo"
             namespace: agent-release
-        # Only these namespaces and three admission policies, each by name: agent-ci-forge-sandboxes confines agent-ci-forge,
-        # agent-ci-task-results keeps template expressions out of step outputs in the Workflow namespaces, and
-        # agent-release-pods keeps every credential of agent-release off the node of its build step.
+        # Only these namespaces and five admission policies, each by name: agent-ci-forge-sandboxes confines agent-ci-forge,
+        # agent-ci-task-results keeps template expressions out of step outputs in the Workflow namespaces,
+        # agent-release-pods keeps every credential of agent-release off the node of its build step,
+        # agent-release-workflows keeps each agent-release Workflow to its template and arguments, and
+        # agent-release-secret-stores admits role agent-release-secrets only in a SecretStore of agent-release.
         # CreateNamespace=true and managedNamespaceMetadata pass the cluster resource check for agent-ci; the chart renders
         # the other three namespaces.
         clusterResourceWhitelist:
@@ -290,6 +292,10 @@ raw:
           - {group: admissionregistration.k8s.io, kind: ValidatingAdmissionPolicyBinding, name: agent-ci-task-results}
           - {group: admissionregistration.k8s.io, kind: ValidatingAdmissionPolicy, name: agent-release-pods}
           - {group: admissionregistration.k8s.io, kind: ValidatingAdmissionPolicyBinding, name: agent-release-pods}
+          - {group: admissionregistration.k8s.io, kind: ValidatingAdmissionPolicy, name: agent-release-workflows}
+          - {group: admissionregistration.k8s.io, kind: ValidatingAdmissionPolicyBinding, name: agent-release-workflows}
+          - {group: admissionregistration.k8s.io, kind: ValidatingAdmissionPolicy, name: agent-release-secret-stores}
+          - {group: admissionregistration.k8s.io, kind: ValidatingAdmissionPolicyBinding, name: agent-release-secret-stores}
         namespaceResourceWhitelist:
           - {group: "", kind: ServiceAccount}
           - {group: "", kind: ConfigMap}
