@@ -4,6 +4,11 @@ argo-workflows:
   controller:
     revisionHistoryLimit: 2
 
+    # The controller reads some settings only when it starts (retentionPolicy). scripts/gen_values.py writes the
+    # SHA-256 of the rendered controller ConfigMap data here, so a configuration change rolls the controller.
+    podAnnotations:
+      checksum/config: "{{ config_checksum }}"
+
     workflowNamespaces:
       - default
       # Agent Runway app deliveries (argocd-env-projects charts/delivery).

@@ -2,9 +2,13 @@
 # -*- coding: utf-8 -*-
 
 import argparse
+import hashlib
+import json
 import os
 from pathlib import Path
+import subprocess
 import sys
+import tempfile
 import yaml
 
 from jinja2 import Environment, FileSystemLoader, StrictUndefined, TemplateError
@@ -12,6 +16,16 @@ from jinja2 import Environment, FileSystemLoader, StrictUndefined, TemplateError
 
 REPONAME = "sample-addon"
 PLATFORM = "eks"
+
+# A template writes {{ config_checksum }} where a chart's Pods must roll when a ConfigMap changes that the Pod reads only
+# at start. gen_values replaces it with the SHA-256 of that ConfigMap's data, rendered by helm from the chart's
+# values.yaml and the cluster's values file. The annotation does not feed the ConfigMap, so a rerun writes the same value.
+CHECKSUM_PLACEHOLDER = "@config-checksum@"
+# The ConfigMap whose data each chart's checksum covers, as helm template --show-only names it.
+CHECKSUM_CONFIGMAPS = {
+    # The controller reads retentionPolicy only when it starts.
+    "argo-workflows": "charts/argo-workflows/templates/controller/workflow-controller-config-map.yaml",
+}
 
 
 def parse_args():
@@ -31,6 +45,29 @@ def to_yaml(value):
     return yaml.safe_dump(value, default_flow_style=False, allow_unicode=True).rstrip("\n")
 
 
+def config_checksum(reponame, values):
+    """SHA-256 of the data of the chart's checksum ConfigMap, rendered with values.yaml and the cluster values text.
+
+    The data values are parsed as YAML and hashed as sorted JSON, so the checksum follows the configuration, not the
+    formatting of one helm version.
+    """
+    chart = "charts/{}".format(reponame)
+    listed = subprocess.run(["helm", "dependency", "list", chart], capture_output=True, text=True, check=True)
+    if any(row.split()[-1] != "ok" for row in listed.stdout.splitlines()[1:] if row.strip()):
+        subprocess.run(["helm", "dependency", "build", chart], capture_output=True, text=True, check=True)
+    with tempfile.NamedTemporaryFile("w", suffix=".yaml") as file:
+        file.write(values)
+        file.flush()
+        rendered = subprocess.run(
+            ["helm", "template", reponame, chart, "--namespace", "addon-{}".format(reponame),
+             "-f", "{}/values.yaml".format(chart), "-f", file.name, "--show-only", CHECKSUM_CONFIGMAPS[reponame]],
+            capture_output=True, text=True, check=True,
+        ).stdout
+    data = yaml.safe_load(rendered)["data"]
+    canonical = json.dumps({key: yaml.safe_load(value) for key, value in data.items()}, sort_keys=True, separators=(",", ":"))
+    return hashlib.sha256(canonical.encode()).hexdigest()
+
+
 def gen_repos(args, ext="yaml"):
     template_name = "values-template.{}".format(ext)
     chart_path = "charts/{}".format(args.reponame)
@@ -44,6 +81,8 @@ def gen_repos(args, ext="yaml"):
             undefined=StrictUndefined,
         )
         e.filters["to_yaml"] = to_yaml
+        if args.reponame in CHECKSUM_CONFIGMAPS:
+            e.globals["config_checksum"] = CHECKSUM_PLACEHOLDER
         if args.reponame == "grafana":
             alerts = Path(__file__).resolve().parents[1] / "config" / "node-health-alerts.yaml"
             e.globals["node_health_alerting"] = yaml.safe_load(alerts.read_text())
@@ -89,6 +128,13 @@ def gen_values(t, reponame, platform):
                 rendered = t.render(v)
             except (TemplateError, yaml.YAMLError) as error:
                 raise ValueError("{} with charts/{}/{}: {}".format(env_path, reponame, t.name, error)) from error
+            if CHECKSUM_PLACEHOLDER in rendered:
+                try:
+                    checksum = config_checksum(reponame, rendered)
+                except (subprocess.CalledProcessError, KeyError, TypeError, yaml.YAMLError) as error:
+                    detail = getattr(error, "stderr", "") or error
+                    raise ValueError("{} with charts/{}: config checksum: {}".format(env_path, reponame, detail)) from error
+                rendered = rendered.replace(CHECKSUM_PLACEHOLDER, checksum)
             outputs.append((env_file, rendered))
 
     # Validate every environment before replacing any existing output for this template.

@@ -20,17 +20,45 @@ argo-workflows:
     workflowRestrictions:
       templateReferencing: Strict
 
-    # Applies only where a Workflow and its WorkflowTemplate leave these unset.
+    # Applies only where a Workflow and its WorkflowTemplate leave these unset:
+    # the controller merges them field by field (strategic merge), so a template
+    # that sets one TTL field still gets the others from here.
     # Successful Pods go at once; failed Pods and Workflows stay a day for logs.
+    # The TTL counts phase Error (a step that could not run) as neither success
+    # nor failure, so only secondsAfterCompletion removes such a Workflow; it
+    # stays a day like a failed one.
     workflowDefaults:
       spec:
         ttlStrategy:
           secondsAfterSuccess: 3600
           secondsAfterFailure: 86400
+          secondsAfterCompletion: 86400
         podGC:
           strategy: OnPodSuccess
         volumeClaimGC:
           strategy: OnWorkflowCompletion
+
+    # A backstop for Workflows that the TTL above never removes: one that ends
+    # in phase Error before the controller stores its spec (a missing
+    # WorkflowTemplate, a refused override) gets no TTL at all.
+    # The controller keeps one queue per phase for the whole cluster: every
+    # Workflow of that phase it has seen end since it started, ordered by
+    # creation. When the queue holds more than the count, it removes the
+    # oldest. Workflows that the TTL already removed stay in the queue and
+    # count. An unset count is 0, which removes every Workflow of that phase
+    # as soon as it ends, so all three are set. Each queued Workflow stays in
+    # controller memory until it leaves the queue. The controller reads this
+    # only when it starts.
+    # Floors, from the longest TTL of each phase (charts/ci: success 7 days,
+    # failure 14 days; Error 1 day) and the rate in December 2026 (at most 96
+    # Workflows a day cluster-wide, mostly env-cleanup; 3 Error Workflows in
+    # 31 days): completed > 672, failed > the Failed Workflows of 14 days,
+    # errored > the Error Workflows of a day. Raise completed before the
+    # Workflows of 7 days approach it.
+    retentionPolicy:
+      completed: 1000
+      failed: 1000
+      errored: 20
 
     workflowNamespaces:
       - default

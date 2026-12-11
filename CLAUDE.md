@@ -166,6 +166,9 @@ python3 -m pytest -q          # scripts 및 설치 회귀 테스트
 `scripts/validate.py`가 받지 않는 미배포 chart도 깨끗한 checkout에서 렌더할 수 있다.
 
 `scripts/build.sh`는 값만 생성하며 Git index·커밋·원격 저장소를 변경하지 않는다.
+`argo-workflows` 템플릿의 `{{ config_checksum }}`은 `gen_values.py`가 helm으로 렌더한 controller ConfigMap data의 SHA-256으로 바꾼다.
+controller는 `retentionPolicy`를 시작할 때만 읽으므로, 설정이 바뀌면 이 Pod annotation이 바뀌어 controller가 다시 시작된다.
+그래서 이 chart를 생성하려면 helm과 upstream chart 다운로드가 필요하다(`tests/test_config_checksum.py`가 값이 최신인지 검사).
 `main` 에 push 하면 `.github/workflows/push.yml`이 생성 → Helm 검증 → 테스트을 실행한 뒤,
 생성된 `charts/*/*/values-*.yaml`만 `nalbam-bot` 이름으로 커밋한다. 로컬에서 렌더해
 함께 커밋하면 diff 로 결과를 검토할 수 있다.
