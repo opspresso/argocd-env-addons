@@ -1,4 +1,4 @@
-"""agent* repository CI (argocd-env-projects charts/ci): its AppProject grants four namespaces and two admission policies by name."""
+"""agent* repository CI (argocd-env-projects charts/ci): its AppProject grants four namespaces and five admission policies by name."""
 import re
 from pathlib import Path
 
@@ -31,7 +31,8 @@ def test_the_project_grants_only_the_ci_namespaces_and_their_admission_policies(
         spec = project["spec"]
         assert spec["clusterResourceWhitelist"] == [{"group": "", "kind": "Namespace", "name": n} for n in NAMESPACES] + [
             {"group": "admissionregistration.k8s.io", "kind": kind, "name": policy}
-            for policy in ["agent-ci-forge-sandboxes", "agent-ci-task-results"]
+            for policy in ["agent-ci-forge-sandboxes", "agent-ci-task-results", "agent-release-pods", "agent-release-workflows",
+                           "agent-release-secret-stores"]
             for kind in ["ValidatingAdmissionPolicy", "ValidatingAdmissionPolicyBinding"]
         ]
         assert spec["destinations"] == [{"name": context["cluster"], "namespace": n} for n in NAMESPACES]
