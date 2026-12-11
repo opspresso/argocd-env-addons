@@ -1517,6 +1517,8 @@ grafana:
             title: Liveness probes failing for several pods on one node
             uid: addons-node-liveness-burst
           - annotations:
+              __dashboardUid__: kube-cluster
+              __panelId__: '117'
               description: These entries are not in Loki and are not sent again. Alloy (job
                 alloy) retries 429, 5xx and connection errors without a limit, so its drops
                 mean that Loki rejected a batch with another 4xx or that a batch went over
@@ -1570,6 +1572,8 @@ grafana:
             title: Logs dropped before reaching Loki
             uid: addons-loki-logs-dropped
           - annotations:
+              __dashboardUid__: kube-cluster
+              __panelId__: '117'
               description: The logs are kept and sent again, so they reach Loki late. Alloy
                 (job alloy) reports the HTTP status; -1 means no HTTP response (connection
                 refused, DNS, timeout, network policy). Logs that kubelet rotates away before
@@ -1679,6 +1683,11 @@ grafana:
 
   podAnnotations:
     link.argocd.argoproj.io/external-link: "https://grafana.demo.opsp.dev"
+    # Grafana reads alerting provisioning only at startup and the chart's
+    # checksum/config leaves out `secret:` entries. scripts/gen_values.py
+    # hashes the alerting values here (CHECKSUM_SOURCES), so a rule change
+    # rolls the Deployment.
+    checksum/alerting: "6d3865db2f914e0a2de2caf93cd0cdcd05fd423c58f1efff8c6056f843001831"
 
   grafana.ini:
     server:

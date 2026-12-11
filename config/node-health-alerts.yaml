@@ -753,6 +753,8 @@ groups:
         read the alloy logs for "final error sending batch" and run sum by (node) (increase(loki_write_dropped_entries_total[5m]))
         to find the nodes. The EKS authenticator collector (job addon-alloy/eks-authenticator-logs, reason send_failed) retries
         only 429, 502, 503 and 504; read its logs for the otlp_http/loki exporter error.
+      __dashboardUid__: kube-cluster
+      __panelId__: '117'
     data:
     - refId: A
       relativeTimeRange:
@@ -803,6 +805,8 @@ groups:
         reads them are lost without a drop count. The EKS authenticator collector reports status queued while batches wait
         in its persistent queue; when the queue is full, it reads the same CloudWatch page again at the next poll. Check the
         loki-0 pod in addon-loki. A Loki restart of a few minutes does not reach this alert.
+      __dashboardUid__: kube-cluster
+      __panelId__: '117'
     data:
     - refId: A
       relativeTimeRange:
