@@ -18,8 +18,10 @@ DaemonSet으로 배포하며, 수집 설정은 `values-template.yaml.j2`에서 �
 Sandbox뿐 아니라 Alloy에도 적용되므로 다음 통신을 명시적으로 허용합니다.
 
 - 노드 서브넷 → Alloy TCP 12345: kubelet readiness 검사
+- `addon-prometheus`의 Prometheus Pod → Alloy TCP 12345: `loki.write` metric 수집(ServiceMonitor `alloy`)
 - Alloy → cluster DNS UDP/TCP 53, Kubernetes API Service TCP 443: Pod 탐색
 - Alloy → `addon-loki`의 Loki Pod TCP 3100: 로그 전송(`loki.url`, cluster 안 Service)
+- `addon-prometheus`의 Prometheus Pod → `eks-authenticator-logs` TCP 8888: 수집기 지표 수집(PodMonitor `eks-authenticator-logs`)
 
 정책은 `addon-alloy`의 Alloy Pod만 선택합니다. 노드의 기본 차단과
 `agent-forge-workspaces`의 격리 정책은 유지합니다. 노드 서브넷이나 Service CIDR을
@@ -32,6 +34,22 @@ Sandbox뿐 아니라 Alloy에도 적용되므로 다음 통신을 명시적으�
 `loki.write`는 5xx, 429, 연결 오류를 Loki가 응답할 때까지 재시도합니다(최대 30초 간격, 횟수 제한 없음). 대기열이 차면
 파일 읽기가 멈추므로, 노드에 로그 파일이 남아 있는 동안 Loki 중단은 로그를 늦출 뿐 잃지 않습니다.
 429를 제외한 4xx는 재시도하지 않고 batch를 버립니다(alloy v1.22.0 `shards.go`: "Only retry 429s, 500s and connection-level errors").
+
+### 전송 지표와 경보
+
+Prometheus가 Loki로 로그를 보내는 두 수집기의 지표를 수집합니다. Grafana의 addons 경보 두 개가 이 지표를 읽습니다
+(`config/node-health-alerts.yaml`, 표는 `charts/grafana/README.md`).
+
+| 수집기 | 수집 대상(job) | 유실 지표 | 전송 실패 지표 |
+| --- | --- | --- | --- |
+| DaemonSet `alloy` | ServiceMonitor `alloy` (`alloy`, 노드 이름은 `node` 라벨) | `loki_write_dropped_entries_total` 증가 | `loki_write_request_duration_seconds_count{status_code!~"2.."}` 증가. `status_code="-1"`은 HTTP 응답이 없는 연결 오류입니다. |
+| Deployment `eks-authenticator-logs` | PodMonitor `eks-authenticator-logs` (`addon-alloy/eks-authenticator-logs`) | `otelcol_exporter_send_failed_log_records{exporter="otlp_http/loki"}` 증가 또는 새 시계열 | `otelcol_exporter_queue_size{exporter="otlp_http/loki"}` > 0 |
+
+- `Logs dropped before reaching Loki`: 버린 로그는 Loki에 없고 다시 보내지 않습니다.
+- `Log pushes to Loki failing`: 재시도 중이라 로그가 늦게 도착합니다.
+- 수집기는 실패 카운터를 첫 실패 때 만듭니다. 그래서 경보는 새로 생긴 실패 시계열의 값을 5분 동안 유실로 셉니다.
+- 수집기는 Loki 응답 429·502·503·504만 재시도하고 다른 오류 응답의 batch는 버립니다(collector v0.166.0 `otlphttpexporter`).
+  대기열이 가득 차면 CloudWatch 읽기 위치를 앞으로 옮기지 않고 다음 조회에서 같은 페이지를 다시 읽습니다(`awscloudwatchreceiver`).
 
 ### Loki 주소 변경
 
@@ -92,6 +110,8 @@ EKS Auto Mode의 network-policy-agent와 eBPF SDK는 호스트 프로세스다. 
 `addon-alloy/eks-authenticator-logs` 수집기 한 개가 `authenticator-` 스트림만 읽어 Loki에 전송합니다.
 CloudWatch 원본 보존 기간은 30일입니다. 최초 시작 시 직전 24시간을 가져오고 이후 1분마다 읽습니다.
 수집 시점은 CloudWatch 기록 지연을 고려해 5분 늦춥니다. 재시작하면 같은 볼륨의 체크포인트와 전송 대기열에서 이어갑니다.
+수집기는 자체 지표를 Pod의 TCP 8888로 제공하고, Prometheus가 PodMonitor `eks-authenticator-logs`로 수집합니다
+(경보는 "전송 지표와 경보" 참고).
 
 `terraform-env-demo`의 `demo/4-role`, `demo/5-eks` 순서로 전용 Pod Identity를 먼저 적용합니다.
 수집기에는 이 로그 그룹의 `logs:FilterLogEvents` 권한이 필요합니다.

@@ -85,6 +85,19 @@
                             num_consumers: 1
                             queue_size: 256
                       service:
+                        # The default reader listens on localhost only; Prometheus needs the Pod IP.
+                        # The without_* flags keep the default metric names.
+                        telemetry:
+                          metrics:
+                            readers:
+                              - pull:
+                                  exporter:
+                                    prometheus:
+                                      host: 0.0.0.0
+                                      port: 8888
+                                      without_scope_info: true
+                                      without_type_suffix: true
+                                      without_units: true
                         extensions: [file_storage, health_check]
                         pipelines:
                           logs:
@@ -100,6 +113,7 @@
                   limits: {memory: 160Mi}
                 ports:
                   - {name: health, containerPort: 13133}
+                  - {name: metrics, containerPort: 8888}
                 readinessProbe:
                   httpGet: {path: /, port: health}
                 volumeMounts:
@@ -122,6 +136,13 @@
               - ipBlock: {cidr: {{cidr}}}
 {% endfor %}
             ports: [{protocol: TCP, port: 13133}]
+          # Prometheus scrapes the exporter counters.
+          - from:
+              - namespaceSelector:
+                  matchLabels: {kubernetes.io/metadata.name: addon-prometheus}
+                podSelector:
+                  matchLabels: {app.kubernetes.io/name: prometheus}
+            ports: [{protocol: TCP, port: 8888}]
         egress:
           - to:
 {% for cidr in alloy_network_policy.dns_cidrs %}
@@ -140,3 +161,19 @@
                 podSelector:
                   matchLabels: {app.kubernetes.io/name: loki}
             ports: [{protocol: TCP, port: 3100}]
+{% if prometheus.serviceMonitor.enabled %}
+    # Job addon-alloy/eks-authenticator-logs. The addons log alerts read its
+    # otlp_http/loki exporter counters (config/node-health-alerts.yaml).
+    - apiVersion: monitoring.coreos.com/v1
+      kind: PodMonitor
+      metadata:
+        name: eks-authenticator-logs
+        labels:
+          release: prometheus-{{cluster}}
+      spec:
+        selector:
+          matchLabels:
+            app.kubernetes.io/name: eks-authenticator-logs
+        podMetricsEndpoints:
+          - port: metrics
+{% endif %}

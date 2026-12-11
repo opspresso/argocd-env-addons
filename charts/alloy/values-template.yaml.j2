@@ -2,6 +2,16 @@ alloy:
   fullnameOverride: alloy
 
 {% if loki is defined %}
+  # loki.write counts sent, retried and dropped entries; the addons alerts read them (config/node-health-alerts.yaml).
+  serviceMonitor:
+    enabled: {{prometheus.serviceMonitor.enabled}}
+    additionalLabels:
+      release: prometheus-{{cluster}}
+    relabelings:
+      - action: replace
+        sourceLabels: [__meta_kubernetes_pod_node_name]
+        targetLabel: node
+
   alloy:
     configMap:
       content: |
@@ -41,6 +51,17 @@ raw:
               - ipBlock:
                   cidr: {{cidr}}
 {%- endfor %}
+            ports:
+              - protocol: TCP
+                port: 12345
+          # Prometheus scrapes the loki.write metrics.
+          - from:
+              - namespaceSelector:
+                  matchLabels:
+                    kubernetes.io/metadata.name: addon-prometheus
+                podSelector:
+                  matchLabels:
+                    app.kubernetes.io/name: prometheus
             ports:
               - protocol: TCP
                 port: 12345

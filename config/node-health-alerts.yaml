@@ -582,7 +582,7 @@ groups:
         editorMode: code
         instant: true
         range: false
-        expr: min by (cluster, job, instance) (up{job=~"node-exporter|kubelet|apiserver|kube-state-metrics|addon-loki/loki"})
+        expr: min by (cluster, job, instance) (up{job=~"node-exporter|kubelet|apiserver|kube-state-metrics|addon-loki/loki|alloy|addon-alloy/eks-authenticator-logs"})
     - refId: C
       datasourceUid: __expr__
       model:
@@ -627,7 +627,7 @@ groups:
         instant: true
         range: false
         expr: absent(up{job="node-exporter"}) or absent(up{job="kubelet"}) or absent(up{job="apiserver"}) or absent(up{job="kube-state-metrics"})
-          or absent(up{job="addon-loki/loki"})
+          or absent(up{job="addon-loki/loki"}) or absent(up{job="alloy"}) or absent(up{job="addon-alloy/eks-authenticator-logs"})
     - refId: C
       datasourceUid: __expr__
       model:
@@ -736,3 +736,101 @@ groups:
             type: gt
             params:
             - 1
+  - uid: addons-loki-logs-dropped
+    title: Logs dropped before reaching Loki
+    condition: C
+    for: 0s
+    noDataState: OK
+    execErrState: KeepLast
+    labels:
+      severity: critical
+      scope: cluster
+    annotations:
+      summary: '{{`{{ printf "%.0f" $values.A.Value }}`}} log entries from {{`{{ $labels.job }}`}} dropped in 5 minutes (reason
+        {{`{{ $labels.reason }}`}})'
+      description: These entries are not in Loki and are not sent again. Alloy (job alloy) retries 429, 5xx and connection
+        errors without a limit, so its drops mean that Loki rejected a batch with another 4xx or that a batch went over max_streams;
+        read the alloy logs for "final error sending batch" and run sum by (node) (increase(loki_write_dropped_entries_total[5m]))
+        to find the nodes. The EKS authenticator collector (job addon-alloy/eks-authenticator-logs, reason send_failed) retries
+        only 429, 502, 503 and 504; read its logs for the otlp_http/loki exporter error.
+    data:
+    - refId: A
+      relativeTimeRange:
+        from: 600
+        to: 0
+      datasourceUid: prometheus
+      model:
+        refId: A
+        datasource:
+          type: prometheus
+          uid: prometheus
+        editorMode: code
+        instant: true
+        range: false
+        # The collector creates its failure counter at the first failure, so a
+        # new series counts in full for 5 minutes; increase() misses that step.
+        expr: sum by (cluster, job, reason) (increase(loki_write_dropped_entries_total[5m])) or label_replace(sum by (cluster,
+          job) (otelcol_exporter_send_failed_log_records{exporter="otlp_http/loki"} unless last_over_time(otelcol_exporter_send_failed_log_records{exporter="otlp_http/loki"}[1h]
+          offset 5m)) or sum by (cluster, job) (increase(otelcol_exporter_send_failed_log_records{exporter="otlp_http/loki"}[5m])),
+          "reason", "send_failed", "", "")
+    - refId: C
+      datasourceUid: __expr__
+      model:
+        refId: C
+        datasource:
+          type: __expr__
+          uid: __expr__
+        type: threshold
+        expression: A
+        conditions:
+        - evaluator:
+            type: gt
+            params:
+            - 0
+  - uid: addons-loki-write-errors
+    title: Log pushes to Loki failing
+    condition: C
+    for: 10m
+    noDataState: OK
+    execErrState: KeepLast
+    labels:
+      severity: warning
+      scope: cluster
+    annotations:
+      summary: '{{`{{ $labels.job }}`}} cannot push logs to Loki (status {{`{{ $labels.status_code }}`}})'
+      description: The logs are kept and sent again, so they reach Loki late. Alloy (job alloy) reports the HTTP status; -1
+        means no HTTP response (connection refused, DNS, timeout, network policy). Logs that kubelet rotates away before Alloy
+        reads them are lost without a drop count. The EKS authenticator collector reports status queued while batches wait
+        in its persistent queue; when the queue is full, it reads the same CloudWatch page again at the next poll. Check the
+        loki-0 pod in addon-loki. A Loki restart of a few minutes does not reach this alert.
+    data:
+    - refId: A
+      relativeTimeRange:
+        from: 600
+        to: 0
+      datasourceUid: prometheus
+      model:
+        refId: A
+        datasource:
+          type: prometheus
+          uid: prometheus
+        editorMode: code
+        instant: true
+        range: false
+        expr: sum by (cluster, job, status_code) (rate(loki_write_request_duration_seconds_count{status_code!~"2.."}[5m]))
+          or label_replace(sum by (cluster, job) (otelcol_exporter_queue_size{exporter="otlp_http/loki"}), "status_code", "queued",
+          "", "")
+    - refId: C
+      datasourceUid: __expr__
+      model:
+        refId: C
+        datasource:
+          type: __expr__
+          uid: __expr__
+        type: threshold
+        expression: A
+        conditions:
+        - evaluator:
+            type: gt
+            params:
+            - 0

@@ -95,6 +95,8 @@ tests:
         exp_alerts:
           - exp_labels: {job: kube-state-metrics}
           - exp_labels: {job: addon-loki/loki}
+          - exp_labels: {job: alloy}
+          - exp_labels: {job: addon-alloy/eks-authenticator-logs}
 
   - name: healthy scrape jobs and absent failure counters do not alert
     interval: 30s
@@ -108,6 +110,10 @@ tests:
       - series: 'up{cluster="demo",job="kube-state-metrics",instance="ksm:8080"}'
         values: '1+0x10'
       - series: 'up{cluster="demo",job="addon-loki/loki",instance="loki:3100"}'
+        values: '1+0x10'
+      - series: 'up{cluster="demo",job="alloy",instance="alloy:12345"}'
+        values: '1+0x10'
+      - series: 'up{cluster="demo",job="addon-alloy/eks-authenticator-logs",instance="otel:8888"}'
         values: '1+0x10'
     alert_rule_test:
       - eval_time: 3m
@@ -262,3 +268,58 @@ tests:
           cluster: demo
           instance: bad
           mountpoint: /
+
+  # Alloy creates every drop counter at 0, so the first drop is an increase.
+  # The collector creates its failure counter at the first failure.
+  - name: dropped log entries alert at once and clear when drops stop
+    interval: 1m
+    input_series:
+      - series: 'loki_write_dropped_entries_total{cluster="demo",job="alloy",node="a",host="loki:3100",reason="ingester_error"}'
+        values: '0x5 120x15'
+      - series: 'loki_write_dropped_entries_total{cluster="demo",job="alloy",node="b",host="loki:3100",reason="ingester_error"}'
+        values: '0x20'
+      - series: 'loki_write_dropped_entries_total{cluster="demo",job="alloy",node="a",host="loki:3100",reason="rate_limited"}'
+        values: '0x20'
+      - series: 'otelcol_exporter_send_failed_log_records{cluster="demo",job="addon-alloy/eks-authenticator-logs",exporter="otlp_http/loki",pod="otel"}'
+        values: '_x8 30x7 45x6'
+    alert_rule_test:
+      - eval_time: 5m
+        alertname: addons-loki-logs-dropped
+        exp_alerts: []
+      - eval_time: 9m
+        alertname: addons-loki-logs-dropped
+        exp_alerts:
+          - exp_labels: {cluster: demo, job: alloy, reason: ingester_error}
+          - exp_labels: {cluster: demo, job: addon-alloy/eks-authenticator-logs, reason: send_failed}
+      - eval_time: 15m
+        alertname: addons-loki-logs-dropped
+        exp_alerts: []
+      - eval_time: 18m
+        alertname: addons-loki-logs-dropped
+        exp_alerts:
+          - exp_labels: {cluster: demo, job: addon-alloy/eks-authenticator-logs, reason: send_failed}
+
+  - name: Loki failing for 10 minutes alerts while a short Loki restart does not
+    interval: 1m
+    input_series:
+      - series: 'loki_write_request_duration_seconds_count{cluster="demo",job="alloy",node="a",host="loki:3100",status_code="204"}'
+        values: '0+60x30'
+      # Loki restarts: two minutes of refused connections, then success again.
+      - series: 'loki_write_request_duration_seconds_count{cluster="demo",job="alloy",node="a",host="loki:3100",status_code="-1"}'
+        values: '0x3 4 9 9x25'
+      - series: 'loki_write_request_duration_seconds_count{cluster="demo",job="alloy",node="b",host="loki:3100",status_code="500"}'
+        values: '0x15 0+3x15'
+      # One poll waits in the queue for a moment; a Loki outage keeps batches queued.
+      - series: 'otelcol_exporter_queue_size{cluster="other",job="addon-alloy/eks-authenticator-logs",exporter="otlp_http/loki"}'
+        values: '0x5 1 0x24'
+      - series: 'otelcol_exporter_queue_size{cluster="demo",job="addon-alloy/eks-authenticator-logs",exporter="otlp_http/loki"}'
+        values: '0x15 1+1x14'
+    alert_rule_test:
+      - eval_time: 7m
+        alertname: addons-loki-write-errors
+        exp_alerts: []
+      - eval_time: 29m
+        alertname: addons-loki-write-errors
+        exp_alerts:
+          - exp_labels: {cluster: demo, job: alloy, status_code: '500'}
+          - exp_labels: {cluster: demo, job: addon-alloy/eks-authenticator-logs, status_code: queued}
