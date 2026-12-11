@@ -225,6 +225,8 @@ raw:
 
     # The app-build, app-deploy and resource-sync WorkflowTemplates, their step identities, Agent Runway's submit
     # permission, and the env-cleanup CronWorkflow that removes emptied environment directories once nothing is live.
+    # Two admission policies, each by name, keep template expressions out of the Workflow arguments and the step
+    # outputs in app-delivery: the Argo controller evaluates double-brace text that reaches its substitution.
     - apiVersion: argoproj.io/v1alpha1
       kind: AppProject
       metadata:
@@ -240,6 +242,10 @@ raw:
           - {group: "", kind: Namespace}
           - {group: rbac.authorization.k8s.io, kind: ClusterRole}
           - {group: rbac.authorization.k8s.io, kind: ClusterRoleBinding}
+          - {group: admissionregistration.k8s.io, kind: ValidatingAdmissionPolicy, name: app-delivery-arguments}
+          - {group: admissionregistration.k8s.io, kind: ValidatingAdmissionPolicyBinding, name: app-delivery-arguments}
+          - {group: admissionregistration.k8s.io, kind: ValidatingAdmissionPolicy, name: app-delivery-task-results}
+          - {group: admissionregistration.k8s.io, kind: ValidatingAdmissionPolicyBinding, name: app-delivery-task-results}
         namespaceResourceWhitelist:
           - {group: "", kind: ServiceAccount}
           - {group: "", kind: ConfigMap}
