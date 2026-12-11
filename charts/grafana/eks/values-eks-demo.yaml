@@ -1673,7 +1673,7 @@ grafana:
       - name: Loki
         type: loki
         uid: loki
-        url: http://loki.demo-in.opsp.dev
+        url: http://loki.addon-loki.svc.cluster.local:3100
         access: proxy
 
 

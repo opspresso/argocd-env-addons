@@ -38,4 +38,5 @@ prometheus:
     enabled: true
 
 loki:
-  hostname: loki.demo-in.opsp.dev
+  # In-cluster only: Loki has no authentication, and every route on the ingress gateway is public.
+  url: http://loki.addon-loki.svc.cluster.local:3100

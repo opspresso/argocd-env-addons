@@ -9,9 +9,12 @@ import yaml
 ROOT = Path(__file__).resolve().parents[1]
 
 
+# Every route on the ingress gateway is reachable through the public ALB, whatever its host name. Loki and Prometheus
+# have no authentication, so they have no route.
 @pytest.mark.parametrize("chart,platform,cluster,release,namespace,route_names", [
     ("grafana", "eks", "eks-demo", "grafana", "addon-grafana", {"grafana"}),
-    ("prometheus-stack", "eks", "eks-demo", "prometheus-eks-demo", "addon-prometheus", {"prometheus-prometheus"}),
+    ("prometheus-stack", "eks", "eks-demo", "prometheus-eks-demo", "addon-prometheus", set()),
+    ("loki", "eks", "eks-demo", "loki", "addon-loki", set()),
     ("argo-rollouts", "eks", "eks-demo", "argo-rollouts", "addon-argo-rollouts", {"argo-rollouts-dashboard"}),
     ("argo-workflows", "eks", "eks-demo", "argo-workflows", "addon-argo-workflows", {"argo-workflows-server"}),
     ("atlantis", "eks", "eks-demo", "atlantis", "addon-atlantis", {"atlantis", "atlantis-public"}),

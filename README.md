@@ -13,7 +13,7 @@ Argo CD로 클러스터 addon을 배포하는 GitOps 저장소다. 애플리케�
 | EKS | 운영 중. `eks-demo`(Auto Mode, Kubernetes 1.37, phase `prod`) | 서비스 안정성 | `addons-eks.yaml` → `addons/eks/` | [install/eks](install/eks/README.md) |
 
 운영 클러스터 `eks-demo`의 Argo CD(`argocd.demo.opsp.dev`)가 `addons-eks.yaml`을 동기화한다.
-addon 공개 주소는 `*.demo.opsp.dev`, 내부 주소는 `*.demo-in.opsp.dev`를 사용하며 ACM 인증서 `demo.opsp.dev`는
+addon 공개 주소는 `*.demo.opsp.dev`를 사용하며 ACM 인증서 `demo.opsp.dev`는
 `terraform-env-demo`의 `3-alb`가 발급한다. `env/eks-demo-a.yaml`·`env/eks-demo-b.yaml`은 향후 서비스 클러스터
 선언이다.
 `local`은 공통 템플릿과 정책 검사에서만 지원하며, 로컬 클러스터용 env·Application·설치
@@ -21,13 +21,15 @@ addon 공개 주소는 `*.demo.opsp.dev`, 내부 주소는 `*.demo-in.opsp.dev`�
 
 ## addon 목록
 
-`eks-demo`에 배포하는 addon이다(`addons/eks/`). 주소는 `*.demo.opsp.dev`, 내부 전용은 `*.demo-in.opsp.dev`다.
+`eks-demo`에 배포하는 addon이다(`addons/eks/`). 주소는 `*.demo.opsp.dev`다. ingress gateway의 route는 host 이름과 관계없이
+public ALB로 열린다. `*.demo-in.opsp.dev` 이름도 public ALB에 Host header로 보내면 도달하므로 내부 전용 경계가 아니다.
+인증이 없는 서비스는 route를 만들지 않고 cluster 안 Service로만 접근한다.
 
 | 분류 | addon | 주소 |
 | --- | --- | --- |
 | 배포·자동화 | argo-cd, argo-workflows, argo-events, agent-ci, arc-controller·arc-runners(GitHub Actions runner) | argocd, workflows, ci-hooks |
 | 개발 도구 | gitlab, gitea, nexus | gitlab, gitea, nexus |
-| 관측·경보 | prometheus-stack, grafana, loki, alloy, keep, metrics-server, prometheus-adapter | grafana, keep, prom·loki(`demo-in`) |
+| 관측·경보 | prometheus-stack, grafana, loki, alloy, keep, metrics-server, prometheus-adapter | grafana, keep |
 | 인증 | dex, lldap, oauth2-proxy | sso, id, auth |
 | 기반 | istio, gateway-api-crds, external-secrets, eks-network-policy, aws-controllers, kro, storage-class, ingress-class | - |
 
@@ -240,7 +242,9 @@ Service·경보 그룹은 환경 설정에서 관리한다.
   경보를 평가해 Keep으로 보내고, Slack 알림은 Keep이 보낸다. 홈 대시보드는 System Overview다. 대시보드와 경보 목록은
   [grafana README](charts/grafana/README.md)에 있다.
 - Prometheus(`prometheus-stack`)는 클러스터·addon 메트릭과 앱 ServiceMonitor를 수집한다.
-- Alloy는 모든 노드의 Pod 로그를 Loki로 전송한다. Loki 내부 주소는 `loki.demo-in.opsp.dev`다.
+- Alloy는 모든 노드의 Pod 로그를 Loki로 전송한다. Loki와 Prometheus는 cluster 안 Service로만 접근한다
+  (`http://loki.addon-loki.svc.cluster.local:3100`). 둘 다 인증이 없고, ingress gateway의 route는 host 이름과 관계없이
+  public ALB로 열리므로 route를 만들지 않는다.
 - 저장소 크기와 보존 기간은 [Production addon 용량](docs/production-capacity.md)을 따른다.
 
 ### EKS Auto Mode NetworkPolicy

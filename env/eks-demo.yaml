@@ -101,11 +101,6 @@ grafana:
     google:
       enabled: false
       allowed_domains: nalbam.com opspresso.com
-  # datasource:
-  #   # demo: http://prom.demo-in.opsp.dev
-  #   # demo_a: http://prom.demo-in-a.opsp.dev
-  #   # demo_b: http://prom.demo-in-b.opsp.dev
-  #   loki: http://loki.demo-in.opsp.dev
 
 kite:
   hostname: kite.demo.opsp.dev
@@ -203,7 +198,8 @@ prometheus:
     enabled: true
 
 loki:
-  hostname: loki.demo-in.opsp.dev
+  # In-cluster only: Loki has no authentication, and every route on the ingress gateway is public.
+  url: http://loki.addon-loki.svc.cluster.local:3100
 
 eks_authenticator_logs:
   log_group: /aws/eks/eks-demo/cluster
