@@ -31,7 +31,7 @@ Grafana 홈은 **System Overview**다. 문제를 찾을 때는 아래 표의 위
 | --- | --- | --- |
 | System Overview (`cluster-overview`) | 지금 무엇이 잘못됐고 여유는 얼마나 남았나 | 시스템 상태, golden signal, 용량, namespace·수집 job 가용성, 문제 목록, 노드·ingress 표, 추이 |
 | Service Status (`service-status`) | 배포된 서비스가 각각 정상인가 | namespace별 workload 표, ingress 트래픽·오류·지연, 자원, 오류 로그 |
-| Kubernetes Cluster (`kube-cluster`) | 클러스터와 어느 노드가 왜 불안정한가 | 노드 상태, 예약·사용 용량, 노드 fleet 표·구성, API server·etcd, 호스트 압박, 노드 저장소·네트워크 |
+| Kubernetes Cluster (`kube-cluster`) | 클러스터와 어느 노드가 왜 불안정한가 | 노드 상태, 예약·사용 용량, 노드 fleet 표·구성, API server·etcd, 호스트 압박, Loki 로그 전송, 노드 저장소·네트워크 |
 | Kubernetes Workload (`kube-workload`) | 이 workload의 어느 Pod·컨테이너가 문제인가 | 상태 타일, workload·Pod 목록, 문제·종료 사유, 컨테이너 자원, 서비스 트래픽, PVC, 로그 |
 | Workspace Capacity (`workspace-capacity`) | Agent workspace 용량이 남아 있나 | workspace quota, sandbox 자원, Forge·Knowledge 가용성 |
 | ArgoCD, Istio Mesh, Istio Control Plane | upstream 제공 대시보드 | Argo CD 동기화, mesh 요약, istiod |
@@ -55,6 +55,8 @@ Grafana 홈은 **System Overview**다. 문제를 찾을 때는 아래 표의 위
 - `Nodes` 표는 노드마다 pool·instance type·capacity type·zone, Ready·cordon 상태, 나이, 호스트 CPU·메모리·디스크 사용률과
   CPU·메모리 requests 비율, Pod 수를 보여준다.
 - `Control plane` 줄은 API server가 보고한 요청 code·verb별 p99 지연·etcd 요청 지연이다. EKS는 etcd를 직접 노출하지 않는다.
+- `Log Shipping to Loki`는 Alloy와 EKS 인증 로그 수집기가 5분 동안 버린 로그 수, Alloy의 실패한 Loki push(HTTP 상태별, `-1`은
+  응답 없음), 수집기 대기열의 batch 수를 보여준다. 정상이면 모두 0이다. 두 로그 경보가 이 패널로 연결된다.
 
 ### Kubernetes Workload
 
@@ -200,11 +202,17 @@ workload 경보(`Container stuck in CrashLoopBackOff`)로 보고한다.
   owner가 있는 workload 경보는 변수가 채워진 `dashboard_url`도 둔다.
 - UID를 바꾸거나 규칙을 지우면 해당 파일에 `deleteRules`로 옛 UID를 추가한다. Grafana 파일 프로비저닝은 파일에서 사라진 규칙을 지우지 않는다.
   Grafana에서 지워진 것을 확인하면 `deleteRules` 항목을 뺀다.
-- 경보 파일은 Secret `grafana-config-secret`을 `subPath`로 mount하므로 Argo CD가 Secret을 바꿔도 Pod 안의 파일은 그대로다.
-  Grafana는 alerting 프로비저닝을 시작할 때만 읽는다. 규칙을 바꾸면 sync 후 Grafana를 재시작하고 새 규칙이 로드됐는지 확인한다.
+- 경보 파일은 Secret `grafana-config-secret`을 `subPath`로 mount한다. Grafana는 alerting 프로비저닝을 시작할 때만 읽고,
+  grafana chart의 `checksum/config`는 `secret:` 항목을 포함하지 않는다. 그래서 `scripts/gen_values.py`가 alerting 값
+  (`values.yaml`과 환경별 렌더 결과의 `grafana.alerting`)의 SHA-256을 Pod annotation `checksum/alerting`에 넣는다.
+  규칙·contact point·알림 정책이 바뀌면 이 값이 바뀌고, Argo CD sync가 Grafana Pod를 새로 만든다. 다른 값만 바뀌면 그대로다.
+- Deployment는 `Recreate`이므로 Pod를 바꾸는 동안 Grafana UI와 경보 평가가 멈춘다. 2026-12-11 재시작에서는 이전 Pod 종료부터
+  scheduler 시작까지 약 14초였고, 30초 평가 주기를 놓치지 않았다.
+- sync 후 새 규칙이 로드됐는지 확인한다. Pod가 바뀌지 않았다면 생성된 `charts/grafana/eks/values-eks-demo.yaml`의
+  `checksum/alerting`이 갱신됐는지 본다(main push의 build가 생성 파일을 커밋한다). 수동 재시작
+  (`kubectl --context eks-demo -n addon-grafana rollout restart deploy/grafana`)은 이 값이 없는 예외 상황에서만 쓴다.
 
   ```bash
-  kubectl --context eks-demo -n addon-grafana rollout restart deploy/grafana
   kubectl --context eks-demo -n addon-grafana rollout status deploy/grafana
   kubectl --context eks-demo -n addon-grafana logs deploy/grafana | grep 'finished to provision alerting'
   ```

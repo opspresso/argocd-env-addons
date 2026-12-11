@@ -166,9 +166,14 @@ python3 -m pytest -q          # scripts 및 설치 회귀 테스트
 `scripts/validate.py`가 받지 않는 미배포 chart도 깨끗한 checkout에서 렌더할 수 있다.
 
 `scripts/build.sh`는 값만 생성하며 Git index·커밋·원격 저장소를 변경하지 않는다.
-`argo-workflows` 템플릿의 `{{ config_checksum }}`은 `gen_values.py`가 helm으로 렌더한 controller ConfigMap data의 SHA-256으로 바꾼다.
-controller는 `retentionPolicy`를 시작할 때만 읽으므로, 설정이 바뀌면 이 Pod annotation이 바뀌어 controller가 다시 시작된다.
-그래서 이 chart를 생성하려면 helm과 upstream chart 다운로드가 필요하다(`tests/test_config_checksum.py`가 값이 최신인지 검사).
+템플릿의 `{{ config_checksum }}`은 `gen_values.py`가 `CHECKSUM_SOURCES`에 적힌 chart별 원천의 SHA-256(정렬된 JSON)으로 바꾼다.
+설정을 시작할 때만 읽는 Pod에 쓴다. 설정이 바뀌면 Pod annotation이 바뀌어 Argo CD sync가 Pod를 다시 시작한다.
+- `argo-workflows`: helm으로 렌더한 controller ConfigMap data. controller는 `retentionPolicy`를 시작할 때만 읽는다.
+  그래서 이 chart를 생성하려면 helm과 upstream chart 다운로드가 필요하다.
+- `grafana`(`checksum/alerting`): `values.yaml`과 클러스터 values의 `grafana.alerting`. Grafana는 경보 규칙·contact point·정책을
+  시작할 때만 읽고, chart의 `checksum/config`는 `secret:` 항목을 포함하지 않는다.
+`tests/test_checksum_sources.py`가 두 hook의 생성 값이 최신인지, `tests/test_config_checksum.py`·`tests/test_grafana_alerting_rollout.py`가
+각 원천이 바뀔 때만 값이 바뀌는지 검사한다.
 `main` 에 push 하면 `.github/workflows/push.yml`이 생성 → Helm 검증 → 테스트을 실행한 뒤,
 생성된 `charts/*/*/values-*.yaml`만 `nalbam-bot` 이름으로 커밋한다. 로컬에서 렌더해
 함께 커밋하면 diff 로 결과를 검토할 수 있다.

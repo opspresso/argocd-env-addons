@@ -17,15 +17,10 @@ from jinja2 import Environment, FileSystemLoader, StrictUndefined, TemplateError
 REPONAME = "sample-addon"
 PLATFORM = "eks"
 
-# A template writes {{ config_checksum }} where a chart's Pods must roll when a ConfigMap changes that the Pod reads only
-# at start. gen_values replaces it with the SHA-256 of that ConfigMap's data, rendered by helm from the chart's
-# values.yaml and the cluster's values file. The annotation does not feed the ConfigMap, so a rerun writes the same value.
+# A template writes {{ config_checksum }} in a Pod annotation where the Pod reads its configuration only at start.
+# gen_values replaces it with the SHA-256 of the chart's checksum source (CHECKSUM_SOURCES), so a configuration change
+# changes the Pod template and Argo CD rolls the Pod. No source reads the annotation, so a rerun writes the same value.
 CHECKSUM_PLACEHOLDER = "@config-checksum@"
-# The ConfigMap whose data each chart's checksum covers, as helm template --show-only names it.
-CHECKSUM_CONFIGMAPS = {
-    # The controller reads retentionPolicy only when it starts.
-    "argo-workflows": "charts/argo-workflows/templates/controller/workflow-controller-config-map.yaml",
-}
 
 
 def parse_args():
@@ -45,27 +40,65 @@ def to_yaml(value):
     return yaml.safe_dump(value, default_flow_style=False, allow_unicode=True).rstrip("\n")
 
 
-def config_checksum(reponame, values):
-    """SHA-256 of the data of the chart's checksum ConfigMap, rendered with values.yaml and the cluster values text.
+def rendered_configmap_data(show_only):
+    """Checksum source: the data of one ConfigMap, rendered by helm from values.yaml and the cluster values text.
 
-    The data values are parsed as YAML and hashed as sorted JSON, so the checksum follows the configuration, not the
-    formatting of one helm version.
+    The data values are parsed as YAML, so the checksum follows the configuration, not the formatting of one helm
+    version.
     """
-    chart = "charts/{}".format(reponame)
-    listed = subprocess.run(["helm", "dependency", "list", chart], capture_output=True, text=True, check=True)
-    if any(row.split()[-1] != "ok" for row in listed.stdout.splitlines()[1:] if row.strip()):
-        subprocess.run(["helm", "dependency", "build", chart], capture_output=True, text=True, check=True)
-    with tempfile.NamedTemporaryFile("w", suffix=".yaml") as file:
-        file.write(values)
-        file.flush()
-        rendered = subprocess.run(
-            ["helm", "template", reponame, chart, "--namespace", "addon-{}".format(reponame),
-             "-f", "{}/values.yaml".format(chart), "-f", file.name, "--show-only", CHECKSUM_CONFIGMAPS[reponame]],
-            capture_output=True, text=True, check=True,
-        ).stdout
-    data = yaml.safe_load(rendered)["data"]
-    canonical = json.dumps({key: yaml.safe_load(value) for key, value in data.items()}, sort_keys=True, separators=(",", ":"))
-    return hashlib.sha256(canonical.encode()).hexdigest()
+    def source(reponame, values):
+        chart = "charts/{}".format(reponame)
+        listed = subprocess.run(["helm", "dependency", "list", chart], capture_output=True, text=True, check=True)
+        if any(row.split()[-1] != "ok" for row in listed.stdout.splitlines()[1:] if row.strip()):
+            subprocess.run(["helm", "dependency", "build", chart], capture_output=True, text=True, check=True)
+        with tempfile.NamedTemporaryFile("w", suffix=".yaml") as file:
+            file.write(values)
+            file.flush()
+            rendered = subprocess.run(
+                ["helm", "template", reponame, chart, "--namespace", "addon-{}".format(reponame),
+                 "-f", "{}/values.yaml".format(chart), "-f", file.name, "--show-only", show_only],
+                capture_output=True, text=True, check=True,
+            ).stdout
+        data = yaml.safe_load(rendered)["data"]
+        return {key: yaml.safe_load(value) for key, value in data.items()}
+    return source
+
+
+def values_subtree(*keys):
+    """Checksum source: one subtree of the values, from values.yaml and from the cluster values text.
+
+    Use it when the chart's Secret or ConfigMap copies the values as they are.
+    """
+    def dig(tree):
+        for key in keys:
+            tree = (tree or {}).get(key)
+        return tree
+
+    def source(reponame, values):
+        with open("charts/{}/values.yaml".format(reponame), "r") as common:
+            return {"values.yaml": dig(yaml.safe_load(common)), "cluster": dig(yaml.safe_load(values))}
+    return source
+
+
+# The checksum source of each chart whose template writes {{ config_checksum }}.
+CHECKSUM_SOURCES = {
+    # The controller reads retentionPolicy only when it starts.
+    "argo-workflows": rendered_configmap_data(
+        "charts/argo-workflows/templates/controller/workflow-controller-config-map.yaml"),
+    # Grafana reads alerting provisioning (rules, contact points, policies) only at startup, and the grafana chart's
+    # checksum/config leaves out `secret:` alerting entries.
+    "grafana": values_subtree("grafana", "alerting"),
+}
+
+
+def canonical_sha256(value):
+    """SHA-256 of value as sorted, compact JSON."""
+    return hashlib.sha256(json.dumps(value, sort_keys=True, separators=(",", ":")).encode()).hexdigest()
+
+
+def config_checksum(reponame, values):
+    """The value that replaces {{ config_checksum }} in the cluster values text of the chart."""
+    return canonical_sha256(CHECKSUM_SOURCES[reponame](reponame, values))
 
 
 def gen_repos(args, ext="yaml"):
@@ -81,7 +114,7 @@ def gen_repos(args, ext="yaml"):
             undefined=StrictUndefined,
         )
         e.filters["to_yaml"] = to_yaml
-        if args.reponame in CHECKSUM_CONFIGMAPS:
+        if args.reponame in CHECKSUM_SOURCES:
             e.globals["config_checksum"] = CHECKSUM_PLACEHOLDER
         if args.reponame == "grafana":
             alerts = Path(__file__).resolve().parents[1] / "config" / "node-health-alerts.yaml"

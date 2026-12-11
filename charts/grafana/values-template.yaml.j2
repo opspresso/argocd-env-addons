@@ -45,6 +45,11 @@ grafana:
 
   podAnnotations:
     link.argocd.argoproj.io/external-link: "https://{{grafana.hostname}}"
+    # Grafana reads alerting provisioning only at startup and the chart's
+    # checksum/config leaves out `secret:` entries. scripts/gen_values.py
+    # hashes the alerting values here (CHECKSUM_SOURCES), so a rule change
+    # rolls the Deployment.
+    checksum/alerting: "{{ config_checksum }}"
 
   grafana.ini:
     server:

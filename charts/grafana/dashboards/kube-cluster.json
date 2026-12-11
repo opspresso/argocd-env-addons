@@ -4632,6 +4632,126 @@
       }
     },
     {
+      "id": 117,
+      "title": "Log Shipping to Loki",
+      "type": "timeseries",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "${datasource}"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 95,
+        "w": 24,
+        "h": 7
+      },
+      "description": "Log entries dropped per 5 minutes, failed Loki pushes per second (Alloy, by HTTP status; -1 = no response) and batches waiting in the EKS authenticator collector queue. All lines are 0 when healthy; the collector's dropped line appears only after its first failed send. Any drop fires the critical alert at once; a failure line or queued batches above 0 for 10 minutes fire the warning alert.",
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${datasource}"
+          },
+          "instant": false,
+          "range": true,
+          "expr": "sum by (job) (increase(loki_write_dropped_entries_total{cluster=~\"$cluster\"}[5m])) or sum by (job) (increase(otelcol_exporter_send_failed_log_records{cluster=~\"$cluster\",exporter=\"otlp_http/loki\"}[5m]))",
+          "legendFormat": "{{job}} dropped / 5m"
+        },
+        {
+          "refId": "B",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${datasource}"
+          },
+          "instant": false,
+          "range": true,
+          "expr": "sum by (job, status_code) (rate(loki_write_request_duration_seconds_count{cluster=~\"$cluster\",status_code!~\"2..\"}[5m]))",
+          "legendFormat": "{{job}} failed pushes/s ({{status_code}})"
+        },
+        {
+          "refId": "C",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${datasource}"
+          },
+          "instant": false,
+          "range": true,
+          "expr": "sum by (job) (otelcol_exporter_queue_size{cluster=~\"$cluster\",exporter=\"otlp_http/loki\"})",
+          "legendFormat": "{{job}} queued batches"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "noValue": "No data",
+          "color": {
+            "mode": "palette-classic"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": null
+              },
+              {
+                "color": "red",
+                "value": 0.001
+              }
+            ]
+          },
+          "mappings": [],
+          "custom": {
+            "drawStyle": "line",
+            "lineInterpolation": "smooth",
+            "lineWidth": 1,
+            "fillOpacity": 14,
+            "gradientMode": "opacity",
+            "spanNulls": false,
+            "insertNulls": false,
+            "showPoints": "never",
+            "pointSize": 4,
+            "stacking": {
+              "mode": "none",
+              "group": "A"
+            },
+            "axisPlacement": "auto",
+            "axisBorderShow": false,
+            "axisSoftMin": 0,
+            "barAlignment": 0,
+            "thresholdsStyle": {
+              "mode": "line"
+            },
+            "hideFrom": {
+              "legend": false,
+              "tooltip": false,
+              "viz": false
+            }
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "showLegend": true,
+          "displayMode": "table",
+          "placement": "bottom",
+          "calcs": [
+            "lastNotNull",
+            "max"
+          ],
+          "sortBy": "Last *",
+          "sortDesc": true
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc",
+          "hideZeros": true
+        }
+      }
+    },
+    {
       "id": 202,
       "type": "row",
       "title": "Node storage and physical networking",
@@ -4639,7 +4759,7 @@
       "panels": [],
       "gridPos": {
         "x": 0,
-        "y": 95,
+        "y": 102,
         "w": 24,
         "h": 1
       }
@@ -4654,7 +4774,7 @@
       },
       "gridPos": {
         "x": 0,
-        "y": 96,
+        "y": 103,
         "w": 8,
         "h": 8
       },
@@ -4768,7 +4888,7 @@
       },
       "gridPos": {
         "x": 8,
-        "y": 96,
+        "y": 103,
         "w": 8,
         "h": 8
       },
@@ -4886,7 +5006,7 @@
       },
       "gridPos": {
         "x": 16,
-        "y": 96,
+        "y": 103,
         "w": 8,
         "h": 8
       },
@@ -5002,7 +5122,7 @@
       "panels": [],
       "gridPos": {
         "x": 0,
-        "y": 104,
+        "y": 111,
         "w": 24,
         "h": 1
       }
@@ -5014,7 +5134,7 @@
       "description": "Live alert state across this monitoring scope; independent of the resource selectors above. Includes pending, firing, collection errors and missing data.",
       "gridPos": {
         "x": 0,
-        "y": 105,
+        "y": 112,
         "w": 24,
         "h": 6
       },
