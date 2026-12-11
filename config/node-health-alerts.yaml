@@ -582,7 +582,7 @@ groups:
         editorMode: code
         instant: true
         range: false
-        expr: min by (cluster, job, instance) (up{job=~"node-exporter|kubelet|apiserver|kube-state-metrics|addon-loki/loki"})
+        expr: min by (cluster, job, instance) (up{job=~"node-exporter|kubelet|apiserver|kube-state-metrics|addon-loki/loki|alloy"})
     - refId: C
       datasourceUid: __expr__
       model:
@@ -627,7 +627,7 @@ groups:
         instant: true
         range: false
         expr: absent(up{job="node-exporter"}) or absent(up{job="kubelet"}) or absent(up{job="apiserver"}) or absent(up{job="kube-state-metrics"})
-          or absent(up{job="addon-loki/loki"})
+          or absent(up{job="addon-loki/loki"}) or absent(up{job="alloy"})
     - refId: C
       datasourceUid: __expr__
       model:
@@ -736,3 +736,91 @@ groups:
             type: gt
             params:
             - 1
+  - uid: addons-loki-logs-dropped
+    title: Alloy dropped log entries
+    condition: C
+    for: 0s
+    noDataState: OK
+    execErrState: KeepLast
+    labels:
+      severity: critical
+      scope: cluster
+    annotations:
+      summary: '{{`{{ printf "%.0f" $values.A.Value }}`}} log entries dropped in 5 minutes (reason {{`{{ $labels.reason }}`}})'
+      description: Alloy discarded these entries, so they are not in Loki and cannot be sent again. Alloy retries 429, 5xx
+        and connection errors without a limit, so a drop means that Loki rejected a batch with another 4xx (a wrong push URL,
+        an entry that Loki refuses) or that a batch went over max_streams. Read the alloy logs for "final error sending batch"
+        and run sum by (node) (increase(loki_write_dropped_entries_total[5m])) to find the nodes.
+    data:
+    - refId: A
+      relativeTimeRange:
+        from: 600
+        to: 0
+      datasourceUid: prometheus
+      model:
+        refId: A
+        datasource:
+          type: prometheus
+          uid: prometheus
+        editorMode: code
+        instant: true
+        range: false
+        expr: sum by (cluster, reason) (increase(loki_write_dropped_entries_total[5m]))
+    - refId: C
+      datasourceUid: __expr__
+      model:
+        refId: C
+        datasource:
+          type: __expr__
+          uid: __expr__
+        type: threshold
+        expression: A
+        conditions:
+        - evaluator:
+            type: gt
+            params:
+            - 0
+  - uid: addons-loki-write-errors
+    title: Alloy requests to Loki failing
+    condition: C
+    for: 10m
+    noDataState: OK
+    execErrState: KeepLast
+    labels:
+      severity: warning
+      scope: cluster
+    annotations:
+      summary: Alloy requests to Loki fail with status {{`{{ $labels.status_code }}`}}
+      description: Alloy keeps these logs and sends them again, so logs reach Loki late. Logs that kubelet rotates away before
+        Alloy reads them are lost without a drop count. Status -1 means no HTTP response (connection refused, DNS, timeout,
+        network policy). Check the loki-0 pod in addon-loki and the alloy logs for "error sending batch, will retry". A Loki
+        restart of a few minutes does not reach this alert.
+    data:
+    - refId: A
+      relativeTimeRange:
+        from: 600
+        to: 0
+      datasourceUid: prometheus
+      model:
+        refId: A
+        datasource:
+          type: prometheus
+          uid: prometheus
+        editorMode: code
+        instant: true
+        range: false
+        expr: sum by (cluster, status_code) (rate(loki_write_request_duration_seconds_count{status_code!~"2.."}[5m]))
+    - refId: C
+      datasourceUid: __expr__
+      model:
+        refId: C
+        datasource:
+          type: __expr__
+          uid: __expr__
+        type: threshold
+        expression: A
+        conditions:
+        - evaluator:
+            type: gt
+            params:
+            - 0

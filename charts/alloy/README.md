@@ -18,6 +18,7 @@ DaemonSet으로 배포하며, 수집 설정은 `values-template.yaml.j2`에서 �
 Sandbox뿐 아니라 Alloy에도 적용되므로 다음 통신을 명시적으로 허용합니다.
 
 - 노드 서브넷 → Alloy TCP 12345: kubelet readiness 검사
+- `addon-prometheus`의 Prometheus Pod → Alloy TCP 12345: `loki.write` metric 수집(ServiceMonitor `alloy`)
 - Alloy → cluster DNS UDP/TCP 53, Kubernetes API Service TCP 443: Pod 탐색
 - Alloy → `addon-loki`의 Loki Pod TCP 3100: 로그 전송(`loki.url`, cluster 안 Service)
 
@@ -32,6 +33,16 @@ Sandbox뿐 아니라 Alloy에도 적용되므로 다음 통신을 명시적으�
 `loki.write`는 5xx, 429, 연결 오류를 Loki가 응답할 때까지 재시도합니다(최대 30초 간격, 횟수 제한 없음). 대기열이 차면
 파일 읽기가 멈추므로, 노드에 로그 파일이 남아 있는 동안 Loki 중단은 로그를 늦출 뿐 잃지 않습니다.
 429를 제외한 4xx는 재시도하지 않고 batch를 버립니다(alloy v1.22.0 `shards.go`: "Only retry 429s, 500s and connection-level errors").
+
+ServiceMonitor `alloy`가 DaemonSet `alloy`의 지표를 수집합니다(job `alloy`, 노드 이름은 `node` 라벨). Grafana의
+addons 경보 두 개가 이 지표를 읽습니다(`config/node-health-alerts.yaml`, 표는 `charts/grafana/README.md`).
+
+| 경보 | 지표 | 의미 |
+| --- | --- | --- |
+| Alloy dropped log entries | `loki_write_dropped_entries_total` 증가 | 버린 로그는 Loki에 없고 다시 보낼 수 없습니다. |
+| Alloy requests to Loki failing | `loki_write_request_duration_seconds_count{status_code!~"2.."}` 증가 | 재시도 중이라 로그가 늦게 도착합니다. `status_code="-1"`은 HTTP 응답이 없는 연결 오류입니다. |
+
+`eks-authenticator-logs`의 `loki.write` 지표는 수집하지 않습니다.
 
 ### Loki 주소 변경
 

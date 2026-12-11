@@ -2,6 +2,16 @@ alloy:
   fullnameOverride: alloy
 
 
+  # loki.write counts sent, retried and dropped entries; the addons alerts read them (config/node-health-alerts.yaml).
+  serviceMonitor:
+    enabled: True
+    additionalLabels:
+      release: prometheus-eks-demo-a
+    relabelings:
+      - action: replace
+        sourceLabels: [__meta_kubernetes_pod_node_name]
+        targetLabel: node
+
   alloy:
     configMap:
       content: |
