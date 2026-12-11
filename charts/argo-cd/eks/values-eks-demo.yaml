@@ -208,6 +208,8 @@ raw:
 
     # The app-build, app-deploy and resource-sync WorkflowTemplates, their step identities, Agent Runway's submit
     # permission, and the env-cleanup CronWorkflow that removes emptied environment directories once nothing is live.
+    # Two admission policies, each by name, keep template expressions out of the Workflow arguments and the step
+    # outputs in app-delivery: the Argo controller evaluates double-brace text that reaches its substitution.
     - apiVersion: argoproj.io/v1alpha1
       kind: AppProject
       metadata:
@@ -219,10 +221,22 @@ raw:
         destinations:
           - name: "eks-demo"
             namespace: app-delivery
+        # Only the namespace and the cluster-scoped objects of charts/delivery, each by name. CreateNamespace=true passes
+        # the cluster resource check for app-delivery. delivery-verify lets the verify and cleanup steps read the apps
+        # and resources they check; agent-runway-resources and agent-runway-services let Agent Runway read the resource
+        # status and the app Pods; the two admission policies keep template expressions out of app-delivery.
         clusterResourceWhitelist:
-          - {group: "", kind: Namespace}
-          - {group: rbac.authorization.k8s.io, kind: ClusterRole}
-          - {group: rbac.authorization.k8s.io, kind: ClusterRoleBinding}
+          - {group: "", kind: Namespace, name: app-delivery}
+          - {group: rbac.authorization.k8s.io, kind: ClusterRole, name: delivery-verify}
+          - {group: rbac.authorization.k8s.io, kind: ClusterRoleBinding, name: delivery-verify}
+          - {group: rbac.authorization.k8s.io, kind: ClusterRole, name: agent-runway-resources}
+          - {group: rbac.authorization.k8s.io, kind: ClusterRoleBinding, name: agent-runway-resources}
+          - {group: rbac.authorization.k8s.io, kind: ClusterRole, name: agent-runway-services}
+          - {group: rbac.authorization.k8s.io, kind: ClusterRoleBinding, name: agent-runway-services}
+          - {group: admissionregistration.k8s.io, kind: ValidatingAdmissionPolicy, name: app-delivery-arguments}
+          - {group: admissionregistration.k8s.io, kind: ValidatingAdmissionPolicyBinding, name: app-delivery-arguments}
+          - {group: admissionregistration.k8s.io, kind: ValidatingAdmissionPolicy, name: app-delivery-task-results}
+          - {group: admissionregistration.k8s.io, kind: ValidatingAdmissionPolicyBinding, name: app-delivery-task-results}
         namespaceResourceWhitelist:
           - {group: "", kind: ServiceAccount}
           - {group: "", kind: ConfigMap}
