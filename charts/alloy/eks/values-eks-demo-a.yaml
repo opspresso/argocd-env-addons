@@ -129,6 +129,12 @@ alloy:
         loki.write "default" {
           endpoint {
             url = "http://loki.addon-loki.svc.cluster.local:3100/loki/api/v1/push"
+            // Retry 5xx, 429 and connection errors until Loki answers, at most 30 s apart. The full queue holds the
+            // file tailer (queue_config block_on_overflow, the default), so a Loki outage delays logs instead of
+            // dropping them while the files are still on the node. Other 4xx are never retried: a removed or wrong
+            // endpoint drops every batch (README "Loki 주소 변경").
+            max_backoff_period  = "30s"
+            max_backoff_retries = 0
           }
 
           external_labels = {

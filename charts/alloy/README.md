@@ -27,6 +27,21 @@ Sandbox뿐 아니라 Alloy에도 적용되므로 다음 통신을 명시적으�
 `ApplicationNetworkPolicy` CRD가 필요합니다.
 컨트롤러의 기본 차단·DNS 정책 동작은 [AWS 문서](https://docs.aws.amazon.com/eks/latest/userguide/auto-net-pol.html)를 따릅니다.
 
+### 전송 실패와 재시도
+
+`loki.write`는 5xx, 429, 연결 오류를 Loki가 응답할 때까지 재시도합니다(최대 30초 간격, 횟수 제한 없음). 대기열이 차면
+파일 읽기가 멈추므로, 노드에 로그 파일이 남아 있는 동안 Loki 중단은 로그를 늦출 뿐 잃지 않습니다.
+429를 제외한 4xx는 재시도하지 않고 batch를 버립니다(alloy v1.22.0 `shards.go`: "Only retry 429s, 500s and connection-level errors").
+
+### Loki 주소 변경
+
+Loki 주소나 경로를 바꿀 때는 두 번에 나누어 반영합니다. 이전 주소를 같은 변경에서 지우면, Alloy가 새 설정을 읽기 전까지
+보내는 batch가 404 등 4xx로 버려집니다. 설정 재적재는 kubelet이 ConfigMap volume을 갱신한 뒤에 일어나며 1분 이상 걸릴 수 있습니다.
+
+1. `loki.url`만 바꿔 동기화합니다.
+2. 모든 Alloy Pod의 로그에 이전 주소로 보낸 `loki.write` 오류가 없고, 이전 주소에 들어오는 push가 없는지 확인합니다.
+3. 다음 변경에서 이전 주소(route, Service 등)를 지웁니다.
+
 로그에는 `cluster`, `namespace`, `pod`, `container`, `app`, `job` 라벨을 붙입니다.
 Grafana의 Loki 데이터소스에서 다음 쿼리로 확인합니다.
 
