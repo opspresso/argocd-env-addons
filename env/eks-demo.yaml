@@ -59,6 +59,11 @@ app_delivery:
 # agent* repository CI: AppProject ci (charts/argo-cd) and addons/eks/agent-ci.yaml, which syncs argocd-env-projects
 # charts/ci. The GitHub webhook host is ci-hooks.<hostname.public>.
 agent_ci:
+  # The argocd-env-projects commit whose charts/ci the cluster runs: a full SHA, never a branch. A bump PR names the old
+  # and the new SHA and reviews `git diff <old> <new> -- charts/ci` (the chart reads nothing outside that path). Check
+  # that every commit in `git log <old>..<new> -- charts/ci` is a merged pull request, not a push by the app-delivery
+  # deploy key (nalbam-bot), which writes only under projects/.
+  revision: a67afdbaffb64a7790eebfef446766a0eb59e964
   # The Service IP of `kubernetes` (default namespace) that verify Pods reach on 443.
   api_server_cidr: 172.20.0.1/32
   # The ECR prefix of the CI scratch repositories (terraform-env-opsp demo/8-agent-studio 93-ci-ecr.tf). agent-forge

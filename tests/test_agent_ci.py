@@ -46,6 +46,8 @@ def test_the_application_syncs_charts_ci_into_its_namespace():
     assert template["destination"]["namespace"] == "agent-ci"
     assert template["source"]["repoURL"] == "https://github.com/opspresso/argocd-env-projects.git"
     assert template["source"]["path"] == "charts/ci"
+    # The cluster runs a pinned commit of charts/ci: app-delivery's in-cluster deploy key can push to argocd-env-projects main.
+    assert template["source"]["targetRevision"] == "{{agent_ci.revision}}"
     assert template["source"]["helm"]["valuesObject"] == {
         "hooks": {"host": "ci-hooks.{{hostname.public}}"},
         "apiServer": {"cidrs": ["{{agent_ci.api_server_cidr}}"]},
@@ -71,5 +73,8 @@ def test_every_generated_cluster_sets_the_values_the_chart_requires():
         # The release publishes to the prod agent-forge repository of the same account and region.
         release = context["agent_ci"]["release_registry"]
         assert release == registry.rsplit("/", 1)[0] + "/agent-forge", release
+        # A full commit SHA. A branch or tag would let a push to argocd-env-projects reach charts/ci without a bump here.
+        revision = context["agent_ci"]["revision"]
+        assert isinstance(revision, str) and re.fullmatch(r"[0-9a-f]{40}", revision), revision
         account = registry.split(".", 1)[0]
         assert context["agent_ci"]["release_secrets_role_arn"] == f"arn:aws:iam::{account}:role/agent-release-secrets"

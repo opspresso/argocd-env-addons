@@ -26,7 +26,10 @@ spec:
         namespace: agent-ci
       source:
         repoURL: https://github.com/opspresso/argocd-env-projects.git
-        targetRevision: HEAD
+        # A full commit SHA (env agent_ci.revision), never HEAD: argocd-env-projects main also takes the deploy commits of
+        # app-delivery, whose in-cluster deploy key can push there. charts/ci holds the release credentials' admission
+        # policies and SecretStores, so a change to it reaches the cluster only through a reviewed bump in this repository.
+        targetRevision: "{{agent_ci.revision}}"
         path: charts/ci
         helm:
           valuesObject:
