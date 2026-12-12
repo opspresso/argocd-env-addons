@@ -56,6 +56,12 @@ def test_the_application_syncs_charts_ci_into_its_namespace():
             "registry": "{{agent_ci.release_registry}}",
             "secretsRoleArn": "{{agent_ci.release_secrets_role_arn}}",
         },
+        "githubApp": {
+            "id": "{{agent_ci.github_app_id}}",
+            "installationId": "{{agent_ci.github_app_installation_id}}",
+            "secretsRoleArn": "{{agent_ci.github_app_secrets_role_arn}}",
+            "workflowsUrl": "https://{{agent_ci.workflows_hostname}}",
+        },
     }
     assert "CreateNamespace=true" in template["syncPolicy"]["syncOptions"]
     assert template["syncPolicy"]["managedNamespaceMetadata"]["labels"] == {"pod-security.kubernetes.io/enforce": "baseline"}
@@ -78,3 +84,7 @@ def test_every_generated_cluster_sets_the_values_the_chart_requires():
         assert isinstance(revision, str) and re.fullmatch(r"[0-9a-f]{40}", revision), revision
         account = registry.split(".", 1)[0]
         assert context["agent_ci"]["release_secrets_role_arn"] == f"arn:aws:iam::{account}:role/agent-release-secrets"
+        assert context["agent_ci"]["github_app_secrets_role_arn"] == f"arn:aws:iam::{account}:role/agent-release-github-app"
+        # Strings, so that the chart's `and .Values.githubApp.id .Values.githubApp.installationId` sees non-empty IDs.
+        for key in ["github_app_id", "github_app_installation_id"]:
+            assert re.fullmatch(r"[1-9][0-9]*", context["agent_ci"][key]), key

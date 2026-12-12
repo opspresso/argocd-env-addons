@@ -42,6 +42,12 @@ spec:
             release:
               registry: "{{agent_ci.release_registry}}"
               secretsRoleArn: "{{agent_ci.release_secrets_role_arn}}"
+            # GitHub App opspresso-agent-ci: commit status argo/verify (charts/ci README, "commit status argo/verify").
+            githubApp:
+              id: "{{agent_ci.github_app_id}}"
+              installationId: "{{agent_ci.github_app_installation_id}}"
+              secretsRoleArn: "{{agent_ci.github_app_secrets_role_arn}}"
+              workflowsUrl: "https://{{agent_ci.workflows_hostname}}"
       syncPolicy:
         automated:
           prune: true
