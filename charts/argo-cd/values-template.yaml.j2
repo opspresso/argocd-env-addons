@@ -268,8 +268,8 @@ raw:
 {% endif %}
 {% if agent_ci is defined %}
     # agent* repository CI (argocd-env-projects charts/ci, addons/eks/agent-ci.yaml): the GitHub webhook, Argo Events
-    # bus and Sensors, the verify and release WorkflowTemplates and their identities. The Sensors create the Workflows;
-    # Argo CD does not.
+    # bus and Sensors, the verify and release WorkflowTemplates and their identities, and CronWorkflow
+    # agent-forge-sandbox-pins. The Sensors and the Workflow controller create the Workflows; Argo CD does not.
     - apiVersion: argoproj.io/v1alpha1
       kind: AppProject
       metadata:
@@ -329,6 +329,8 @@ raw:
           # ClusterSecretStore secrets-manager. This list is by kind only: charts/ci keeps the store in agent-release.
           - {group: external-secrets.io, kind: SecretStore}
           - {group: argoproj.io, kind: WorkflowTemplate}
+          # The daily Sandbox pin update of agent-forge in agent-release (with the GitHub App).
+          - {group: argoproj.io, kind: CronWorkflow}
           - {group: argoproj.io, kind: EventBus}
           - {group: argoproj.io, kind: EventSource}
           - {group: argoproj.io, kind: Sensor}

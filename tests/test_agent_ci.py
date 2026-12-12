@@ -38,6 +38,10 @@ def test_the_project_grants_only_the_ci_namespaces_and_their_admission_policies(
         assert spec["destinations"] == [{"name": context["cluster"], "namespace": n} for n in NAMESPACES]
         assert spec["sourceRepos"] == ["https://github.com/opspresso/argocd-env-projects.git"]
         assert {"group": "*", "kind": "*"} not in spec["namespaceResourceWhitelist"]
+        # charts/ci renders CronWorkflow agent-forge-sandbox-pins with the GitHub App; the controller makes its Workflows.
+        kinds = {(k["group"], k["kind"]) for k in spec["namespaceResourceWhitelist"]}
+        assert {("argoproj.io", "WorkflowTemplate"), ("argoproj.io", "CronWorkflow")} <= kinds
+        assert ("argoproj.io", "Workflow") not in kinds
 
 
 def test_the_application_syncs_charts_ci_into_its_namespace():
