@@ -63,7 +63,7 @@ agent_ci:
   # and the new SHA and reviews `git diff <old> <new> -- charts/ci` (the chart reads nothing outside that path). Check
   # that every commit in `git log <old>..<new> -- charts/ci` is a merged pull request, not a push by the app-delivery
   # deploy key (nalbam-bot), which writes only under projects/.
-  revision: 0c65e7874d47ae533896f1f464ef07f48b08629d
+  revision: f2b4ca5b99e0fea70dbe23fa00d019b2791de437
   # The Service IP of `kubernetes` (default namespace) that verify Pods reach on 443.
   api_server_cidr: 172.20.0.1/32
   # The ECR prefix of the CI scratch repositories (terraform-env-opsp demo/8-agent-studio 93-ci-ecr.tf). agent-forge
