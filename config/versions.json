@@ -13,16 +13,16 @@
       "version": "10.20.9"
     },
     "argo-events": {
-      "app_version": "v1.9.11",
+      "app_version": "v1.9.13",
       "chart": "argo/argo-events",
       "current": "2.4.28",
-      "version": "2.4.28"
+      "version": "2.4.29"
     },
     "argo-rollouts": {
-      "app_version": "v1.10.2",
+      "app_version": "v1.11.0",
       "chart": "argo/argo-rollouts",
       "current": "2.43.12",
-      "version": "2.43.12"
+      "version": "2.44.0"
     },
     "argo-workflows": {
       "app_version": "v4.1.7",
@@ -108,7 +108,7 @@
       "app_version": "2.580.3",
       "chart": "jenkinsci/jenkins",
       "current": "5.13.3",
-      "version": "5.14.30"
+      "version": "5.15.6"
     },
     "keep": {
       "app_version": "0.54.3",
@@ -157,7 +157,7 @@
       "app_version": "v0.95.2",
       "chart": "prometheus/kube-prometheus-stack",
       "current": "93.3.1",
-      "version": "96.1.0"
+      "version": "96.2.1"
     },
     "rds-chart": {
       "app_version": "1.16.0",
