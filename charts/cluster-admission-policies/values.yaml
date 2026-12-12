@@ -22,9 +22,10 @@ raw:
           - name: efs-csi-node
             expression: request.userInfo.username == 'system:serviceaccount:kube-system:efs-csi-node-sa'
         validations:
+          # A token with no user extras at all (a legacy Secret token) has no userInfo.extra key, so read it as optional
+          # and deny with this message instead of an evaluation error.
           - expression: >-
-              'authentication.kubernetes.io/node-name' in request.userInfo.extra &&
-              request.userInfo.extra['authentication.kubernetes.io/node-name'] == [object.metadata.name]
+              request.userInfo.?extra[?'authentication.kubernetes.io/node-name'].orValue([]) == [object.metadata.name]
             message: efs-csi-node-sa changes only the Node its Pod runs on.
           - expression: >-
               object.spec.?taints.orValue([]).all(t, t in oldObject.spec.?taints.orValue([])) &&
@@ -39,11 +40,14 @@ raw:
               object.metadata.?finalizers.orValue([]) == oldObject.metadata.?finalizers.orValue([]) &&
               object.metadata.?ownerReferences.orValue([]) == oldObject.metadata.?ownerReferences.orValue([])
             message: efs-csi-node-sa changes no Node label, annotation, finalizer or owner reference.
+          # Every spec field but taints stays as it was: unschedulable (cordon), providerID, podCIDR(s) and any field a
+          # later Kubernetes version adds (v1.37 has the alpha podPreemptionPolicy). The rule ranges over the fields that
+          # are set instead of listing names; dyn() lets it, because the API server evaluates the spec as a map.
           - expression: >-
-              object.spec.?unschedulable.orValue(false) == oldObject.spec.?unschedulable.orValue(false) &&
-              object.spec.?providerID.orValue('') == oldObject.spec.?providerID.orValue('') &&
-              object.spec.?podCIDRs.orValue([]) == oldObject.spec.?podCIDRs.orValue([])
-            message: efs-csi-node-sa does not cordon a Node or change its provider ID or Pod CIDRs.
+              dyn(object.spec).all(f, f == 'taints' ||
+              (f in dyn(oldObject.spec) && dyn(object.spec)[f] == dyn(oldObject.spec)[f])) &&
+              dyn(oldObject.spec).all(f, f == 'taints' || f in dyn(object.spec))
+            message: efs-csi-node-sa changes no Node spec field but taints.
     - apiVersion: admissionregistration.k8s.io/v1
       kind: ValidatingAdmissionPolicyBinding
       metadata:
