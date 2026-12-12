@@ -75,6 +75,15 @@ agent_ci:
   # The role that the SecretStore of agent-release assumes to read /agent-release/* (terraform-env-opsp
   # demo/7-eks-shared output agent_release_secrets_role_arn).
   release_secrets_role_arn: arn:aws:iam::396608815058:role/agent-release-secrets
+  # GitHub App opspresso-agent-ci (organization opspresso), installed only on agent-forge and agent-plugins with
+  # contents, pull requests and commit statuses write. Its private key is Secrets Manager /agent-release/github-app-key
+  # (argocd-env-projects scripts/agent-release-app-key.sh), which only the role below reads (terraform-env-opsp
+  # demo/7-eks-shared).
+  github_app_id: "6177705"
+  github_app_installation_id: "191902836"
+  github_app_secrets_role_arn: arn:aws:iam::396608815058:role/agent-release-github-app
+  # The Argo Workflows UI (HTTPRoute argo-workflows-server): the link of each commit status.
+  workflows_hostname: workflows.demo.opsp.dev
 
 atlantis:
   acm_arn: arn:aws:acm:ap-northeast-2:396608815058:certificate/7ee515dd-b28a-4c71-b134-9b6b6fa55064
