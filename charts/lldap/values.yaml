@@ -38,6 +38,13 @@ lldap:
   podSecurityContext:
     fsGroup: 1000
 
+  # The image names its user (USER lldap), so the kubelet cannot check the
+  # chart's runAsNonRoot default without the numeric IDs. The bootstrap Job
+  # runs the same image and inherits this context.
+  securityContext:
+    runAsUser: 1000
+    runAsGroup: 1000
+
   startupProbe:
     tcpSocket:
       port: ldap
