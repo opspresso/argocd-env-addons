@@ -463,11 +463,11 @@ OCI 항목의 최신 버전은 chart 메타데이터의 `version`이 아니라 H
 <!--- BEGIN_VERSION --->
 | NAME | | CURRENT | LATEST |
 | --- | - | --- | --- |
-| alloy | ✅ | 1.16.1 | 1.16.1 (v1.22.1) |
-| argo-cd |  | 10.20.9 | 10.20.10 (v3.6.6) |
+| alloy |  | 1.16.1 | 1.17.0 (v1.23.0) |
+| argo-cd |  | 10.20.9 | 10.20.12 (v3.6.6) |
 | argo-events | ✅ | 2.4.29 | 2.4.29 (v1.9.13) |
 | argo-rollouts |  | 2.44.0 | 2.44.1 (v1.11.0) |
-| argo-workflows | ✅ | 2.0.21 | 2.0.21 (v4.1.7) |
+| argo-workflows |  | 2.0.21 | 2.0.22 (v4.1.7) |
 | atlantis | ✅ | 7.9.0 | 7.9.0 (v0.50.0) |
 | aws-controllers (dynamodb-chart) | ✅ | 1.17.0 | 1.17.0 (1.17.0) |
 | external-dns | ✅ | 1.24.0 | 1.24.0 (0.24.0) |
@@ -476,10 +476,10 @@ OCI 항목의 최신 버전은 chart 메타데이터의 `version`이 아니라 H
 | arc-runners (gha-runner-scale-set) | ✅ | 0.15.1 | 0.15.1 (0.15.1) |
 | arc-controller (gha-runner-scale-set-controller) | ✅ | 0.15.1 | 0.15.1 (0.15.1) |
 | gitea | ✅ | 12.7.0 | 12.7.0 (1.27.0) |
-| gitlab | ✅ | 10.6.4 | 10.6.4 (v19.6.3) |
+| gitlab |  | 10.6.4 | 10.6.5 (v19.6.4) |
 | grafana | ✅ | 10.5.15 | 10.5.15 (12.3.1) |
 | istio (istiod) | ✅ | 1.32.1 | 1.32.1 (1.32.1) |
-| jenkins | ✅ | 5.15.9 | 5.15.9 (2.580.3) |
+| jenkins |  | 5.15.9 | 5.15.11 (2.580.3) |
 | keep | ✅ | 0.1.97 | 0.1.97 (0.54.3) |
 | kite | ✅ | 0.21.0 | 0.21.0 (v0.21.0) |
 | kro | ✅ | 0.10.0 | 0.10.0 (v0.10.0) |
@@ -487,7 +487,7 @@ OCI 항목의 최신 버전은 chart 메타데이터의 `version`이 아니라 H
 | metrics-server | ✅ | 3.14.0 | 3.14.0 (0.9.0) |
 | oauth2-proxy | ✅ | 10.7.4 | 10.7.4 (7.15.6) |
 | prometheus-adapter |  | 5.4.3 | 5.4.4 (v0.12.0) |
-| prometheus-stack | ✅ | 96.2.1 | 96.2.1 (v0.95.2) |
+| prometheus-stack |  | 96.2.1 | 96.2.2 (v0.95.2) |
 | aws-controllers (rds-chart) | ✅ | 1.16.0 | 1.16.0 (1.16.0) |
 | aws-controllers (s3-chart) | ✅ | 1.17.0 | 1.17.0 (1.17.0) |
 | vllm-stack |  |  | 0.1.14 |
