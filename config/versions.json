@@ -16,7 +16,7 @@
       "app_version": "v1.9.13",
       "chart": "argo/argo-events",
       "current": "2.4.29",
-      "version": "2.4.29"
+      "version": "2.4.30"
     },
     "argo-rollouts": {
       "app_version": "v1.11.0",
