@@ -157,7 +157,7 @@
       "app_version": "v0.95.2",
       "chart": "prometheus/kube-prometheus-stack",
       "current": "96.2.1",
-      "version": "96.3.0"
+      "version": "96.4.0"
     },
     "rds-chart": {
       "app_version": "1.16.0",
