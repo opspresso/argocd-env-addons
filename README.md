@@ -476,19 +476,19 @@ OCI 항목의 최신 버전은 chart 메타데이터의 `version`이 아니라 H
 | arc-runners (gha-runner-scale-set) | ✅ | 0.15.1 | 0.15.1 (0.15.1) |
 | arc-controller (gha-runner-scale-set-controller) | ✅ | 0.15.1 | 0.15.1 (0.15.1) |
 | gitea | ✅ | 12.7.0 | 12.7.0 (1.27.0) |
-| gitlab |  | 10.6.4 | 10.6.5 (v19.6.4) |
+| gitlab |  | 10.6.4 | 10.7.0 (v19.7.0) |
 | grafana | ✅ | 10.5.15 | 10.5.15 (12.3.1) |
-| istio (istiod) | ✅ | 1.32.1 | 1.32.1 (1.32.1) |
-| jenkins |  | 5.15.9 | 5.15.12 (2.580.3) |
+| istio (istiod) |  | 1.32.1 | 1.32.2 (1.32.2) |
+| jenkins |  | 5.15.9 | 5.15.18 (2.580.3) |
 | keep | ✅ | 0.1.97 | 0.1.97 (0.54.3) |
 | kite | ✅ | 0.21.0 | 0.21.0 (v0.21.0) |
 | kro | ✅ | 0.10.0 | 0.10.0 (v0.10.0) |
 | loki | ✅ | 7.7.0 | 7.7.0 (3.6.20) |
 | metrics-server | ✅ | 3.14.0 | 3.14.0 (0.9.0) |
 | oauth2-proxy | ✅ | 10.7.4 | 10.7.4 (7.15.6) |
-| prometheus-adapter |  | 5.4.3 | 5.4.4 (v0.12.0) |
-| prometheus-stack |  | 96.2.1 | 96.4.0 (v0.95.2) |
-| aws-controllers (rds-chart) | ✅ | 1.16.0 | 1.16.0 (1.16.0) |
+| prometheus-adapter |  | 5.4.3 | 5.5.0 (v0.12.0) |
+| prometheus-stack |  | 96.2.1 | 96.7.0 (v0.95.2) |
+| aws-controllers (rds-chart) |  | 1.16.0 | 1.16.1 (1.16.1) |
 | aws-controllers (s3-chart) | ✅ | 1.17.0 | 1.17.0 (1.17.0) |
 | vllm-stack |  |  | 0.1.14 |
 <!--- END_VERSION --->

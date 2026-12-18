@@ -86,10 +86,10 @@
       "version": "12.7.0"
     },
     "gitlab": {
-      "app_version": "v19.6.4",
+      "app_version": "v19.7.0",
       "chart": "gitlab/gitlab",
       "current": "10.6.4",
-      "version": "10.6.5"
+      "version": "10.7.0"
     },
     "grafana": {
       "app_version": "12.3.1",
@@ -98,17 +98,17 @@
       "version": "10.5.15"
     },
     "istiod": {
-      "app_version": "1.32.1",
+      "app_version": "1.32.2",
       "chart": "istio/istiod",
       "current": "1.32.1",
       "path": "istio",
-      "version": "1.32.1"
+      "version": "1.32.2"
     },
     "jenkins": {
       "app_version": "2.580.3",
       "chart": "jenkinsci/jenkins",
       "current": "5.15.9",
-      "version": "5.15.12"
+      "version": "5.15.18"
     },
     "keep": {
       "app_version": "0.54.3",
@@ -151,21 +151,21 @@
       "app_version": "v0.12.0",
       "chart": "prometheus/prometheus-adapter",
       "current": "5.4.3",
-      "version": "5.4.4"
+      "version": "5.5.0"
     },
     "prometheus-stack": {
       "app_version": "v0.95.2",
       "chart": "prometheus/kube-prometheus-stack",
       "current": "96.2.1",
-      "version": "96.4.0"
+      "version": "96.7.0"
     },
     "rds-chart": {
-      "app_version": "1.16.0",
+      "app_version": "1.16.1",
       "chart": "public.ecr.aws/aws-controllers-k8s",
       "current": "1.16.0",
       "path": "aws-controllers",
       "type": "oci",
-      "version": "1.16.0"
+      "version": "1.16.1"
     },
     "s3-chart": {
       "app_version": "1.17.0",
