@@ -471,7 +471,7 @@ OCI 항목의 최신 버전은 chart 메타데이터의 `version`이 아니라 H
 | atlantis | ✅ | 7.9.0 | 7.9.0 (v0.50.0) |
 | aws-controllers (dynamodb-chart) | ✅ | 1.17.0 | 1.17.0 (1.17.0) |
 | external-dns | ✅ | 1.24.0 | 1.24.0 (0.24.0) |
-| external-secrets | ✅ | 2.15.0 | 2.15.0 (v2.15.0) |
+| external-secrets |  | 2.15.0 | 3.0.0 (v3.0.0) |
 | gateway-api-crds | ✅ | 2.0.0 | 2.0.0 (v1.6.3) |
 | arc-runners (gha-runner-scale-set) | ✅ | 0.15.1 | 0.15.1 (0.15.1) |
 | arc-controller (gha-runner-scale-set-controller) | ✅ | 0.15.1 | 0.15.1 (0.15.1) |
@@ -487,7 +487,7 @@ OCI 항목의 최신 버전은 chart 메타데이터의 `version`이 아니라 H
 | metrics-server | ✅ | 3.14.0 | 3.14.0 (0.9.0) |
 | oauth2-proxy | ✅ | 10.7.4 | 10.7.4 (7.15.6) |
 | prometheus-adapter |  | 5.4.3 | 5.5.0 (v0.12.0) |
-| prometheus-stack |  | 96.2.1 | 96.7.0 (v0.95.2) |
+| prometheus-stack |  | 96.2.1 | 96.8.2 (v0.96.0) |
 | aws-controllers (rds-chart) |  | 1.16.0 | 1.16.1 (1.16.1) |
 | aws-controllers (s3-chart) | ✅ | 1.17.0 | 1.17.0 (1.17.0) |
 | vllm-stack |  |  | 0.1.14 |

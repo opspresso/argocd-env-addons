@@ -52,10 +52,10 @@
       "version": "1.24.0"
     },
     "external-secrets": {
-      "app_version": "v2.15.0",
+      "app_version": "v3.0.0",
       "chart": "external-secrets/external-secrets",
       "current": "2.15.0",
-      "version": "2.15.0"
+      "version": "3.0.0"
     },
     "gateway-api-crds": {
       "app_version": "v1.6.3",
@@ -154,10 +154,10 @@
       "version": "5.5.0"
     },
     "prometheus-stack": {
-      "app_version": "v0.95.2",
+      "app_version": "v0.96.0",
       "chart": "prometheus/kube-prometheus-stack",
       "current": "96.2.1",
-      "version": "96.7.0"
+      "version": "96.8.2"
     },
     "rds-chart": {
       "app_version": "1.16.1",
