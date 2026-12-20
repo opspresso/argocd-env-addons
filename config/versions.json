@@ -108,7 +108,7 @@
       "app_version": "2.580.3",
       "chart": "jenkinsci/jenkins",
       "current": "5.15.9",
-      "version": "5.15.18"
+      "version": "5.15.19"
     },
     "keep": {
       "app_version": "0.54.3",
@@ -157,7 +157,7 @@
       "app_version": "v0.96.0",
       "chart": "prometheus/kube-prometheus-stack",
       "current": "96.2.1",
-      "version": "96.8.2"
+      "version": "96.9.1"
     },
     "rds-chart": {
       "app_version": "1.16.1",
