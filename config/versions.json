@@ -16,13 +16,13 @@
       "app_version": "v1.9.13",
       "chart": "argo/argo-events",
       "current": "2.4.29",
-      "version": "2.4.30"
+      "version": "2.5.0"
     },
     "argo-rollouts": {
       "app_version": "v1.11.0",
       "chart": "argo/argo-rollouts",
       "current": "2.44.0",
-      "version": "2.44.1"
+      "version": "2.44.2"
     },
     "argo-workflows": {
       "app_version": "v4.1.7",
