@@ -7,16 +7,16 @@
       "version": "1.17.0"
     },
     "argo-cd": {
-      "app_version": "v3.6.6",
+      "app_version": "v3.6.7",
       "chart": "argo/argo-cd",
       "current": "10.20.9",
-      "version": "10.20.12"
+      "version": "10.20.13"
     },
     "argo-events": {
-      "app_version": "v1.9.13",
+      "app_version": "v1.9.14",
       "chart": "argo/argo-events",
       "current": "2.4.29",
-      "version": "2.5.0"
+      "version": "2.5.1"
     },
     "argo-rollouts": {
       "app_version": "v1.11.0",
@@ -25,10 +25,10 @@
       "version": "2.44.2"
     },
     "argo-workflows": {
-      "app_version": "v4.1.7",
+      "app_version": "v4.1.8",
       "chart": "argo/argo-workflows",
       "current": "2.0.21",
-      "version": "2.0.22"
+      "version": "2.0.23"
     },
     "atlantis": {
       "app_version": "v0.50.0",
@@ -37,12 +37,12 @@
       "version": "7.9.0"
     },
     "dynamodb-chart": {
-      "app_version": "1.17.0",
+      "app_version": "1.17.1",
       "chart": "public.ecr.aws/aws-controllers-k8s",
       "current": "1.17.0",
       "path": "aws-controllers",
       "type": "oci",
-      "version": "1.17.0",
+      "version": "1.17.1",
       "wrapper": false
     },
     "external-dns": {
@@ -108,7 +108,7 @@
       "app_version": "2.580.3",
       "chart": "jenkinsci/jenkins",
       "current": "5.15.9",
-      "version": "5.15.20"
+      "version": "5.15.21"
     },
     "keep": {
       "app_version": "0.54.3",
@@ -157,7 +157,7 @@
       "app_version": "v0.96.0",
       "chart": "prometheus/kube-prometheus-stack",
       "current": "96.2.1",
-      "version": "96.9.1"
+      "version": "96.9.3"
     },
     "rds-chart": {
       "app_version": "1.16.1",
