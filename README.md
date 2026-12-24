@@ -463,32 +463,32 @@ OCI 항목의 최신 버전은 chart 메타데이터의 `version`이 아니라 H
 <!--- BEGIN_VERSION --->
 | NAME | | CURRENT | LATEST |
 | --- | - | --- | --- |
-| alloy |  | 1.16.1 | 1.17.0 (v1.23.0) |
-| argo-cd |  | 10.20.9 | 10.20.13 (v3.6.7) |
-| argo-events |  | 2.4.29 | 2.5.1 (v1.9.14) |
-| argo-rollouts |  | 2.44.0 | 2.44.2 (v1.11.0) |
-| argo-workflows |  | 2.0.21 | 2.0.23 (v4.1.8) |
+| alloy | ✅ | 1.17.0 | 1.17.0 (v1.23.0) |
+| argo-cd | ✅ | 10.20.13 | 10.20.13 (v3.6.7) |
+| argo-events | ✅ | 2.5.1 | 2.5.1 (v1.9.14) |
+| argo-rollouts | ✅ | 2.44.2 | 2.44.2 (v1.11.0) |
+| argo-workflows | ✅ | 2.0.23 | 2.0.23 (v4.1.8) |
 | atlantis | ✅ | 7.9.0 | 7.9.0 (v0.50.0) |
-| aws-controllers (dynamodb-chart) |  | 1.17.0 | 1.17.1 (1.17.1) |
+| aws-controllers (dynamodb-chart) | ✅ | 1.17.1 | 1.17.1 (1.17.1) |
 | external-dns | ✅ | 1.24.0 | 1.24.0 (0.24.0) |
-| external-secrets |  | 2.15.0 | 3.0.0 (v3.0.0) |
+| external-secrets | ✅ | 3.0.0 | 3.0.0 (v3.0.0) |
 | gateway-api-crds | ✅ | 2.0.0 | 2.0.0 (v1.6.3) |
 | arc-runners (gha-runner-scale-set) | ✅ | 0.15.1 | 0.15.1 (0.15.1) |
 | arc-controller (gha-runner-scale-set-controller) | ✅ | 0.15.1 | 0.15.1 (0.15.1) |
 | gitea | ✅ | 12.7.0 | 12.7.0 (1.27.0) |
-| gitlab |  | 10.6.4 | 10.7.0 (v19.7.0) |
-| grafana | ✅ | 10.5.15 | 10.5.15 (12.3.1) |
-| istio (istiod) |  | 1.32.1 | 1.32.2 (1.32.2) |
-| jenkins |  | 5.15.9 | 5.15.25 (2.580.3) |
+| gitlab | ✅ | 10.7.0 | 10.7.0 (v19.7.0) |
+| grafana | ✅ | 15.5.4 | 15.5.4 (13.4.1) |
+| istio (istiod) | ✅ | 1.32.2 | 1.32.2 (1.32.2) |
+| jenkins | ✅ | 5.15.25 | 5.15.25 (2.580.3) |
 | keep | ✅ | 0.1.97 | 0.1.97 (0.54.3) |
-| kite |  | 0.21.0 | 0.22.0 (v0.22.0) |
+| kite | ✅ | 0.22.0 | 0.22.0 (v0.22.0) |
 | kro | ✅ | 0.10.0 | 0.10.0 (v0.10.0) |
-| loki |  | 7.7.0 | 7.8.0 (3.6.21) |
+| loki | ✅ | 22.6.1 | 22.6.1 (3.7.11) |
 | metrics-server | ✅ | 3.14.0 | 3.14.0 (0.9.0) |
 | oauth2-proxy | ✅ | 10.7.4 | 10.7.4 (7.15.6) |
-| prometheus-adapter |  | 5.4.3 | 5.5.0 (v0.12.0) |
-| prometheus-stack |  | 96.2.1 | 96.9.5 (v0.96.0) |
-| aws-controllers (rds-chart) |  | 1.16.0 | 1.16.1 (1.16.1) |
+| prometheus-adapter | ✅ | 5.5.0 | 5.5.0 (v0.12.0) |
+| prometheus-stack | ✅ | 96.9.5 | 96.9.5 (v0.96.0) |
+| aws-controllers (rds-chart) | ✅ | 1.16.1 | 1.16.1 (1.16.1) |
 | aws-controllers (s3-chart) | ✅ | 1.17.0 | 1.17.0 (1.17.0) |
 | vllm-stack |  |  | 0.1.14 |
 <!--- END_VERSION --->

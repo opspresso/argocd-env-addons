@@ -4,14 +4,14 @@ description: AWS Controllers for Kubernetes (ACK). One controller per AWS servic
 type: application
 # The wrapper version follows rds-chart. scripts/update_charts.sh updates the other controllers' dependency
 # lines only ("wrapper": false in config/versions.json); see README "ACK 컨트롤러 추가".
-version: "1.16.0" # helm chart rds-chart version
+version: "1.16.1" # helm chart rds-chart version
 
 dependencies:
 - name: rds-chart
   alias: rds
   condition: rds.enabled
   repository: oci://public.ecr.aws/aws-controllers-k8s
-  version: "1.16.0" # helm chart rds-chart version
+  version: "1.16.1" # helm chart rds-chart version
 
 - name: s3-chart
   alias: s3
@@ -23,4 +23,4 @@ dependencies:
   alias: dynamodb
   condition: dynamodb.enabled
   repository: oci://public.ecr.aws/aws-controllers-k8s
-  version: "1.17.0" # helm chart dynamodb-chart version
+  version: "1.17.1" # helm chart dynamodb-chart version

@@ -3,7 +3,7 @@ nexus:
 
   image:
     repository: sonatype/nexus3
-    tag: "3.98.0"
+    tag: "3.99.2"
 
   containerName: nexus
 

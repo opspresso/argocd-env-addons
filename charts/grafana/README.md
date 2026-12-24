@@ -242,5 +242,5 @@ python3 -m pytest -q tests/test_node_observability.py tests/test_workload_dashbo
 
 경보 테스트는 Helm이 렌더한 query·threshold·유지 시간으로 Prometheus 규칙을 만들고 `promtool`로 평가한다.
 노드 교체, 짧은 스케줄 대기, 클라이언트 연결 끊김, 단일 컨테이너 재시작처럼 알리지 않아야 할 경우도 검사한다.
-로컬 `promtool` 또는 이미 내려받은 `quay.io/prometheus/prometheus:v3.14.0-distroless` 이미지를 사용하며
+로컬 `promtool` 또는 이미 내려받은 `quay.io/prometheus/prometheus:v3.17.0-distroless` 이미지를 사용하며
 없으면 테스트를 건너뛴다. 코드·PromQL 검증은 Keep·Slack 전달 성공을 대신하지 않는다.

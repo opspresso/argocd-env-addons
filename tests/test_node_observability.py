@@ -10,7 +10,7 @@ import pytest
 import yaml
 
 ROOT = Path(__file__).resolve().parents[1]
-PROMETHEUS_IMAGE = "quay.io/prometheus/prometheus:v3.14.0-distroless"
+PROMETHEUS_IMAGE = "quay.io/prometheus/prometheus:v3.17.0-distroless"
 
 
 @pytest.fixture(scope="module")
