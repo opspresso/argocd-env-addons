@@ -108,7 +108,7 @@
       "app_version": "2.580.3",
       "chart": "jenkinsci/jenkins",
       "current": "5.15.9",
-      "version": "5.15.21"
+      "version": "5.15.25"
     },
     "keep": {
       "app_version": "0.54.3",
@@ -130,10 +130,10 @@
       "version": "0.10.0"
     },
     "loki": {
-      "app_version": "3.6.20",
+      "app_version": "3.6.21",
       "chart": "grafana/loki",
       "current": "7.7.0",
-      "version": "7.7.0"
+      "version": "7.8.0"
     },
     "metrics-server": {
       "app_version": "0.9.0",
@@ -157,7 +157,7 @@
       "app_version": "v0.96.0",
       "chart": "prometheus/kube-prometheus-stack",
       "current": "96.2.1",
-      "version": "96.9.3"
+      "version": "96.9.5"
     },
     "rds-chart": {
       "app_version": "1.16.1",
