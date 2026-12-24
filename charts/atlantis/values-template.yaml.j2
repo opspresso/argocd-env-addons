@@ -112,7 +112,7 @@ raw:
           seccompProfile: {type: RuntimeDefault}
         containers:
           - name: ui-test
-            image: curlimages/curl:8.11.1
+            image: curlimages/curl:8.24.0
             args: [--fail, --silent, --show-error, --connect-timeout, "5", --max-time, "30", "http://atlantis:80/"]
             resources:
               requests: {cpu: 10m, memory: 16Mi}

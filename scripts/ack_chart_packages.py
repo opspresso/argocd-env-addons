@@ -12,12 +12,12 @@ import yaml
 
 # Version, upstream release commit and digest of the files in the published OCI Helm layer.
 RELEASES = {
-    "rds-chart": ("1.15.1", "dd900cf9ae7003c5f5268b187fb6534b0495b7d7",
-                  "2816fc75031873d37d653438de2322f0297719b5794e6930b16474420076567e"),
-    "s3-chart": ("1.16.0", "b01d9c1cd40c6ea6c0c7ab1ce3a8db51c6ba1ae4",
-                 "2199d10d69e727d57b7a33c4478731d0add1fce964e9d48072795844b2c281e4"),
-    "dynamodb-chart": ("1.16.0", "0cc8a9ee82eb1b0c920fc4d7ea87ed3973bbd53d",
-                       "5349175d77125c67c69f5428bb02d6bcdfa9dc2b778918e778aad2d2fd061a2e"),
+    "rds-chart": ("1.16.1", "8f70d6d2d9ca630dbaa59d48857dc70494f94cfd",
+                  "9f36592d0614150fc4548f5f231e3040f09b72011c435539180c3bfbc4b6d0c0"),
+    "s3-chart": ("1.17.0", "49e61c17d360fb4948797edc9f20197c87328f8a",
+                 "7c220a03b7119f949e576deeb75e8f62dfc48f827c90a324c8f5c9d0a4cf14da"),
+    "dynamodb-chart": ("1.17.1", "04e4095f1ebbf2e685a68246e3d84a33ea9ce3d8",
+                       "fd7aa6dae9a0095c69c51783e3c9b5910574c009beebd572475ba34e3be41442"),
 }
 
 

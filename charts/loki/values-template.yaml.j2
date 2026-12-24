@@ -9,10 +9,6 @@ loki:
     resources: null
 {% endif %}
 {% if loki is defined %}
-  # The chart labels its own metrics cluster=<release>, which lands as
-  # cluster="loki" and puts this one job outside every cluster filter.
-  clusterLabelOverride: {{cluster}}
-
 {% if eks_authenticator_logs is defined %}
   loki:
     # Loki's single tenant is "fake" when authentication is disabled. Runtime overrides reload without restarting Loki.
@@ -27,6 +23,10 @@ loki:
 
 {% endif %}
   monitoring:
+    # The chart leaves the cluster label out by default. Set it so that this job stays inside every cluster filter.
+    multiCluster:
+      enabled: true
+      clusterName: {{cluster}}
     serviceMonitor:
       enabled: {{prometheus.serviceMonitor.enabled}}
       labels:

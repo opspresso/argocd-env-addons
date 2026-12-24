@@ -58,7 +58,7 @@ arc-runners:
             - name: dind-externals
               mountPath: /home/runner/tmpDir
         - name: dind
-          image: docker:29.9.2-dind
+          image: docker:29.10.2-dind
           args:
             - dockerd
             - --host=unix:///var/run/docker.sock

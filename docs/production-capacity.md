@@ -31,7 +31,7 @@ memory limit은 7일 peak보다 충분히 크게 둔다. CPU 기반 HPA를 쓰�
 | Prometheus adapter | 10m / 48Mi | 256Mi | 2 replicas, 다른 노드에 배치, PDB 1 |
 | Prometheus | 100m / 2560Mi | 4Gi | working set p95 2.3Gi, 80Gi PVC, 10일·60GiB retention |
 | Loki / rules sidecar | 25m/384Mi, 10m/96Mi | 1Gi / 256Mi | 50Gi PVC, 31일 retention |
-| Grafana | 20m / 288Mi | 512Mi | RWO PVC·SQLite, Recreate 배포 |
+| Grafana | 20m / 448Mi | 768Mi | RWO PVC·SQLite, Recreate 배포 |
 | Alloy / reloader | 40m/128Mi, 5m/16Mi | 256Mi / 64Mi | 노드마다 1개 |
 | node-exporter | 10m / 24Mi | 64Mi | 노드마다 1개 |
 | Istiod / gateway | 25m/192Mi, 50m/160Mi | 512Mi / 512Mi | EKS에서 2~6 replicas, CPU HPA, `system-cluster-critical` |

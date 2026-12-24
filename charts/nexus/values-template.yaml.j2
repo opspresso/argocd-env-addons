@@ -281,7 +281,7 @@ raw:
                 restartPolicy: Never
                 containers:
                   - name: sync
-                    image: alpine/k8s:1.37.1
+                    image: alpine/k8s:1.37.4
                     command: [sh, /scripts/sync.sh]
                     env:
                       - name: LDAP_BASE_DN

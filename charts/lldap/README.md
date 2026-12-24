@@ -37,7 +37,7 @@ LLDAP 관리자는 Argo CD 관리자와 같은 값을 쓴다.
 
 - PostSync Job `lldap-bootstrap`이 sync마다 `lldap.admin_groups`·`lldap.member_groups`(`sre`, `dev`)를 만들고
   관리자를 `lldap_admin`과 `sre`에 넣는다. 아무것도 지우지 않는다.
-- email은 관리자만 바꿀 수 있다. LLDAP v0.6.3에는 `mail`을 읽기 전용으로 만드는 설정이 없고, 사용자가 GraphQL
+- email은 관리자만 바꿀 수 있다. LLDAP v0.6.4에는 `mail`을 읽기 전용으로 만드는 설정이 없고, 사용자가 GraphQL
   `updateUser`로 자기 `mail`을 바꿀 수 있다. 그 값이 Dex의 email claim이 되고, Agent Studio는 이 email로 기존 계정을
   자동 연결한다(`OIDC_TRUST_EMAIL`). 그래서 일반 사용자가 LLDAP API에 닿지 못하게 막는다.
   - 웹 UI와 GraphQL API는 oauth2-proxy 뒤에 있다. `sso.admin_groups`(`sre`)만 열 수 있다(AuthorizationPolicy `lldap`).
@@ -53,9 +53,11 @@ LLDAP 관리자는 Argo CD 관리자와 같은 값을 쓴다.
   Grafana 로그인이 `unable to create user`로 실패한다. Grafana가 이미 있으면 관리자 email을 `lldap.admin_email`로 바꾼다.
 
   ```bash
-  kubectl -n addon-grafana exec deploy/grafana -c grafana -- sh -c \
-    'curl -s -u "$GF_SECURITY_ADMIN_USER:$GF_SECURITY_ADMIN_PASSWORD" -X PUT -H "Content-Type: application/json" \
-     -d "{\"email\":\"admin@nalbam.com\",\"login\":\"admin\"}" http://localhost:3000/api/users/1'
+  # The Grafana image is distroless: it has no shell or curl. Run the port-forward in another terminal.
+  # kubectl -n addon-grafana port-forward deploy/grafana 3000:3000
+  key() { kubectl -n addon-grafana get secret grafana-secret -o jsonpath="{.data.$1}" | base64 -d; }
+  curl -s -u "$(key admin-user):$(key admin-password)" -X PUT -H "Content-Type: application/json" \
+    -d '{"email":"admin@nalbam.com","login":"admin"}' http://localhost:3000/api/users/1
   ```
 
 ## 저장소와 백업
