@@ -95,7 +95,7 @@
       "app_version": "13.4.1",
       "chart": "grafana-community/grafana",
       "current": "15.5.4",
-      "version": "15.5.4"
+      "version": "15.6.0"
     },
     "istiod": {
       "app_version": "1.32.2",
@@ -133,7 +133,7 @@
       "app_version": "3.7.11",
       "chart": "grafana-community/loki",
       "current": "22.6.1",
-      "version": "22.6.1"
+      "version": "22.7.0"
     },
     "metrics-server": {
       "app_version": "0.9.0",
@@ -157,7 +157,7 @@
       "app_version": "v0.96.0",
       "chart": "prometheus/kube-prometheus-stack",
       "current": "96.9.5",
-      "version": "96.9.5"
+      "version": "96.10.0"
     },
     "rds-chart": {
       "app_version": "1.16.1",
