@@ -34,7 +34,7 @@
       "app_version": "v0.50.0",
       "chart": "atlantis/atlantis",
       "current": "7.9.0",
-      "version": "7.10.0"
+      "version": "7.12.0"
     },
     "dynamodb-chart": {
       "app_version": "1.17.1",
@@ -108,7 +108,7 @@
       "app_version": "2.580.3",
       "chart": "jenkinsci/jenkins",
       "current": "5.15.25",
-      "version": "5.17.1"
+      "version": "5.18.0"
     },
     "keep": {
       "app_version": "0.54.3",
@@ -157,7 +157,7 @@
       "app_version": "v0.96.0",
       "chart": "prometheus/kube-prometheus-stack",
       "current": "96.9.5",
-      "version": "96.11.1"
+      "version": "96.13.1"
     },
     "rds-chart": {
       "app_version": "1.16.1",
